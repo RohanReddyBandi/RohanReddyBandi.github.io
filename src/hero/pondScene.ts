@@ -38,8 +38,8 @@ const PASSES = 4
 // colors: tokens.css --brand, --shadow, --fg, --muted
 const BRAND = '#2bef6a'
 const SHADOW = '#0b5c27'
-const FG = '#edede8'
-const MUTED = '#8a8a85'
+const FG = '#ecefe9'
+const MUTED = '#878d88'
 
 // The eye in the sprite: rows and the columns of white in each. The pupil
 // is a 3×3 blob (one corner off) normally at column 14, row 9.
@@ -167,6 +167,7 @@ export class Pond {
     trail: { at: number; x: number; y: number }[]
   } = null
   private pointer = { x: 0, y: 0, at: -Infinity, mouse: false, in: false }
+  private steeredUntil = -Infinity // keyboard steering overrides its own plans for a bit
 
   constructor(canvas: HTMLCanvasElement, hit: HTMLElement, still: boolean, events: PondEvents) {
     this.canvas = canvas
@@ -221,7 +222,7 @@ export class Pond {
     const fill = this.ctx.createLinearGradient(0, rest, 0, rows)
     fill.addColorStop(0, 'rgba(4, 38, 17, 0.92)')
     fill.addColorStop(0.5, 'rgba(3, 26, 12, 0.85)')
-    fill.addColorStop(1, 'rgba(11, 11, 12, 0)')
+    fill.addColorStop(1, 'rgba(10, 12, 11, 0)')
     this.fill = fill
 
     Object.assign(this.hit.style, {
@@ -339,6 +340,28 @@ export class Pond {
     return 'throw'
   }
 
+  /** Keyboard: a stroke left or right */
+  nudge(dir: -1 | 1) {
+    if (this.still || !this.entered) return
+    const d = this.duck
+    d.vx = clamp(d.vx + dir * 24, -60, 60)
+    d.facing = dir
+    this.steeredUntil = this.t + 3
+    this.events.used()
+  }
+
+  /** Keyboard: throw it up (only from the water) */
+  toss() {
+    if (this.still || !this.entered || this.grab) return
+    const d = this.duck
+    if (!d.wet) return
+    d.vy = -150
+    d.vx += d.facing * 20
+    d.va = rand(-4, 4)
+    this.steeredUntil = this.t + 3
+    this.events.used()
+  }
+
   /** Clicked: a hop (the sound and confetti are the component's) */
   quack() {
     if (this.still) return
@@ -450,6 +473,7 @@ export class Pond {
   /** Where the duck wants to paddle to, and how keen it is */
   private goal(dt: number): { x: number; face?: number; keen: number } | null {
     const d = this.duck
+    if (this.t < this.steeredUntil) return null
     let bread: Crumb | null = null
     for (const c of this.crumbs) if (c.afloat && (!bread || Math.abs(c.x - d.x) < Math.abs(bread.x - d.x))) bread = c
     if (bread) {

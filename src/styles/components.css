@@ -54,32 +54,26 @@
   color: var(--accent);
 }
 
-/* Pulsing "live" dot next to the clock */
-.live-dot {
-  position: relative;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.live-dot::after {
-  content: "";
+/* Under the nav link for the section you're in. 100px wide, scaled to the
+   link's width, so gliding and resizing are both just a transform. */
+.nav-mark {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
+  bottom: 0.15rem;
+  left: 0;
+  width: 100px;
+  height: 2px;
   background: var(--accent);
-  animation: live-ping 2s var(--ease-out) infinite;
+  opacity: 0;
+  transform-origin: left center;
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s;
 }
 
-@keyframes live-ping {
-  from {
-    scale: 1;
-    opacity: 0.6;
-  }
-  to {
-    scale: 3;
-    opacity: 0;
+@media (prefers-reduced-motion: reduce) {
+  .nav-mark {
+    transition: opacity 0.2s;
   }
 }
 
@@ -153,7 +147,8 @@
   display: block;
 }
 
-.menu__link:active {
+.menu__link:active,
+.menu__link[aria-current] {
   color: var(--accent);
 }
 

@@ -1,8 +1,7 @@
-import { useRef } from 'react'
+import Magnetic from '../components/Magnetic'
 import RollLink from '../components/RollLink'
 import SectionHead from '../components/SectionHead'
 import { site } from '../content/site'
-import { useRevealRows } from '../lib/reveal'
 
 // The end of the page: a big "Contact me" that starts an email, then the
 // resume, GitHub and LinkedIn in one short row.
@@ -14,18 +13,17 @@ const links = [
 ]
 
 export default function Contact() {
-  const body = useRef<HTMLDivElement>(null)
-  useRevealRows(body, '.contact__reveal', { stagger: 0.1 })
-
   return (
     <section id="contact" className="contact" aria-labelledby="contact-title">
       <SectionHead label="Contact" id="contact-title" />
-      <div ref={body} className="contact__body site-grid">
+      <div className="contact__body site-grid">
         <div className="contact__main">
           <div className="contact__reveal">
-            <RollLink href={`mailto:${site.email}`} className="contact__cta">
-              Contact me ↗
-            </RollLink>
+            <Magnetic strength={0.2} max={8}>
+              <RollLink href={`mailto:${site.email}`} className="contact__cta">
+                Contact me ↗
+              </RollLink>
+            </Magnetic>
           </div>
           <p className="contact__reveal label mt-3 text-muted">{site.email}</p>
         </div>

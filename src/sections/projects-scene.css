@@ -4,6 +4,7 @@
 
 .pj__inner {
   position: relative;
+  height: 100vh;
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
@@ -135,7 +136,13 @@
 }
 
 .pj-card__line {
+  margin-left: 0.9em;
   color: color-mix(in srgb, var(--accent) 60%, var(--deep));
+}
+
+.pj-card__code {
+  display: flex;
+  gap: 0.9em;
 }
 
 @media (width < 48rem) {

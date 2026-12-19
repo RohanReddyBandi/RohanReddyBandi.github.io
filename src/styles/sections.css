@@ -286,6 +286,13 @@
   grid-column: 1 / -1;
 }
 
+/* What it was, then when: kept apart by space rather than a dot */
+.xp-row__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2em;
+}
+
 .xp-row__line {
   max-width: 40ch;
   margin-top: 0.75rem;
@@ -446,6 +453,7 @@ a.btn:focus-visible::before {
   position: relative;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
 }

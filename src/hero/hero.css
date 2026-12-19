@@ -4,6 +4,7 @@
 
 .hero {
   position: relative;
+  height: 100vh;
   height: 100svh;
   min-height: 520px;
   overflow: hidden;

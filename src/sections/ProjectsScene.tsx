@@ -125,11 +125,14 @@ function Card({ project, index, n, children }: { project: (typeof site.work)[num
         <p className="pj-card__caption label">
           <span>
             {project.title}
-            <span className="pj-card__line"> · {project.line}</span>
+            <span className="pj-card__line">{project.line}</span>
             <span className="sr-only"> ({project.linkLabel}, opens in a new tab)</span>
           </span>
-          <span aria-hidden="true">
-            {project.self ? `Commit #${__BUILD__.commits} · ` : ''}#{project.code}-{pad(index + 1)}/{pad(n)}
+          <span className="pj-card__code" aria-hidden="true">
+            {project.self && <span>Commit #{__BUILD__.commits}</span>}
+            <span>
+              #{project.code}-{pad(index + 1)}/{pad(n)}
+            </span>
           </span>
         </p>
       </a>

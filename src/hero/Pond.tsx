@@ -115,6 +115,14 @@ export default function Pond({ hero, surface }: Props) {
     button.addEventListener('pointerup', onUp)
     button.addEventListener('pointercancel', onUp)
     button.addEventListener('click', onPress)
+    // and from the keyboard: arrows paddle and throw (Enter/Space quack)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') scene.nudge(e.key === 'ArrowLeft' ? -1 : 1)
+      else if (e.key === 'ArrowUp') scene.toss()
+      else return
+      e.preventDefault()
+    }
+    button.addEventListener('keydown', onKey)
 
     return () => {
       live = false
@@ -132,6 +140,7 @@ export default function Pond({ hero, surface }: Props) {
       button.removeEventListener('pointerup', onUp)
       button.removeEventListener('pointercancel', onUp)
       button.removeEventListener('click', onPress)
+      button.removeEventListener('keydown', onKey)
     }
   }, [hero, surface])
 
@@ -144,11 +153,20 @@ export default function Pond({ hero, surface }: Props) {
           {still
             ? 'Press the duck'
             : finePointer.matches
-              ? 'Throw the duck · click to drop bread'
-              : 'Throw the duck · tap to drop bread'}
+              ? 'Throw the duck, or click anywhere to drop bread'
+              : 'Throw the duck, or tap anywhere to drop bread'}
         </span>
       </p>
-      <button ref={duck} type="button" className="pond__duck is-away" aria-label="Ducky the rubber duck. Press to quack.">
+      <button
+        ref={duck}
+        type="button"
+        className="pond__duck is-away"
+        aria-label={
+          still
+            ? 'Ducky the rubber duck. Press to quack.'
+            : 'Ducky the rubber duck. Press to quack. Left and right arrows paddle, up arrow throws it.'
+        }
+      >
         <span ref={bubble} className="pond__bubble label" aria-hidden="true" />
       </button>
     </div>

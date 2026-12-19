@@ -25,7 +25,7 @@ Other scripts:
 | `npm run preview` | Serves the built `dist/` locally |
 | `npm run lint` | Lints with oxlint |
 | `npm run fonts` | Re-fetches the Fontshare fonts (skips files already there) |
-| `npm run og` | Re-renders `public/og.png` (link preview) and the PNG favicons. Needs Node 22.18+ |
+| `npm run og` | Re-renders `public/og.png` (the link preview: the duck on the pond and the signature) and the PNG favicons. Needs Node 22.18+ |
 | `npm run signature` | Regenerates the signature's letter paths in `src/content/signature.ts` from the Mrs Saint Delafield font |
 
 Add `?duck` to the URL to summon the duck right away.

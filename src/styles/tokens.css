@@ -7,11 +7,13 @@
 */
 
 :root {
-  --bg: #0b0b0c;
-  --bg-raised: #121214;
-  --fg: #edede8;
-  --muted: #8a8a85;
-  --line: rgb(237 237 232 / 0.12);
+  /* the neutrals lean a touch toward the green, so the greys and the
+     accent read as one palette */
+  --bg: #0a0c0b;
+  --bg-raised: #111412;
+  --fg: #ecefe9;
+  --muted: #878d88;
+  --line: rgb(236 239 233 / 0.12);
   --brand: #2bef6a;
   --accent: var(--brand);
   /* the hero's ink and the Projects scene's ground; dark green letter

@@ -24,7 +24,6 @@ export default function Clock({ className = '' }: { className?: string }) {
 
   return (
     <p className={`label flex items-center gap-2.5 text-muted ${className}`}>
-      <span className="live-dot" aria-hidden="true" />
       <span className="hidden lg:inline" aria-hidden="true">
         {site.clock.city}
       </span>

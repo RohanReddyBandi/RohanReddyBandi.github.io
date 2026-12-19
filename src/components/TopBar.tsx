@@ -4,19 +4,24 @@ import { site } from '../content/site'
 import { onScroll, reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
 import Clock from './Clock'
-import Magnetic from './Magnetic'
 import MobileMenu from './MobileMenu'
 import RollLink from './RollLink'
 
 /**
  * Fixed top bar. Transparent over the hero; once you scroll it gets a solid
  * backing, tucks away while you scroll down and comes back when you scroll up.
+ * A green bar under the nav marks the section you're in, gliding from one
+ * link to the next as you scroll.
  */
 export default function TopBar() {
   const bar = useRef<HTMLElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuOpenRef = useRef(false)
+  const navList = useRef<HTMLUListElement>(null)
+  const mark = useRef<HTMLSpanElement>(null)
+  const markShown = useRef(false)
+  const [active, setActive] = useState(-1)
 
   useEffect(() => {
     menuOpenRef.current = menuOpen
@@ -39,6 +44,57 @@ export default function TopBar() {
       el.removeEventListener('focusin', reveal)
     }
   }, [])
+
+  // The section whose top has passed the middle of the screen (none over
+  // the hero), or the last one once the page can't scroll any further
+  useEffect(() => {
+    const sections = site.nav.map((item) => document.querySelector<HTMLElement>(item.href))
+    const update = () => {
+      let i = -1
+      sections.forEach((s, k) => {
+        if (s && s.getBoundingClientRect().top <= innerHeight / 2) i = k
+      })
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4
+      setActive(atEnd && i >= 0 ? sections.length - 1 : i)
+    }
+    update()
+    const stop = onScroll(update)
+    window.addEventListener('resize', update)
+    return () => {
+      stop()
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
+  // Put the bar under the active link: it glides there from the last one
+  // (transform only), or fades in on the spot if it was hidden
+  useLayoutEffect(() => {
+    const list = navList.current!
+    const bar = mark.current!
+    const place = () => {
+      const link = list.querySelectorAll<HTMLElement>('.nav-link')[active]
+      if (!link) {
+        bar.style.opacity = '0'
+        markShown.current = false
+        return
+      }
+      const from = list.getBoundingClientRect().left
+      const box = link.getBoundingClientRect()
+      const jump = !markShown.current
+      if (jump) bar.style.transition = 'opacity 0.2s'
+      bar.style.transform = `translateX(${box.left - from}px) scaleX(${box.width / 100})`
+      bar.style.opacity = '1'
+      if (jump) {
+        void bar.offsetWidth // commit the jump before the glide comes back
+        bar.style.transition = ''
+      }
+      markShown.current = true
+    }
+    place()
+    const resize = new ResizeObserver(place)
+    resize.observe(list)
+    return () => resize.disconnect()
+  }, [active])
 
   useLayoutEffect(() => {
     if (reducedMotion.matches) return
@@ -72,25 +128,26 @@ export default function TopBar() {
           <Clock className="topbar__item col-span-2 justify-self-center md:col-span-4 md:col-start-3 md:justify-self-start" />
 
           <nav aria-label="Primary" className="hidden justify-self-end md:col-span-6 md:col-start-7 md:block">
-            <ul className="flex items-center gap-6 lg:gap-8">
-              {site.nav.map((item) => (
+            <ul ref={navList} className="relative flex items-center gap-6 lg:gap-8">
+              {site.nav.map((item, i) => (
                 <li key={item.href} className="topbar__item">
-                  <Magnetic>
-                    <RollLink href={item.href} className="label text-fg">
-                      {item.label}
-                    </RollLink>
-                  </Magnetic>
+                  <RollLink
+                    href={item.href}
+                    className="nav-link label text-fg"
+                    aria-current={active === i ? 'location' : undefined}
+                  >
+                    {item.label}
+                  </RollLink>
                 </li>
               ))}
               {__HAS_RESUME__ && (
                 <li className="topbar__item">
-                  <Magnetic>
-                    <RollLink href={site.links.resume} target="_blank" rel="noopener" className="label text-accent">
-                      Resume ↗
-                    </RollLink>
-                  </Magnetic>
+                  <RollLink href={site.links.resume} target="_blank" rel="noopener" className="label text-accent">
+                    Resume ↗
+                  </RollLink>
                 </li>
               )}
+              <span ref={mark} className="nav-mark" aria-hidden="true" />
             </ul>
           </nav>
 
@@ -106,7 +163,7 @@ export default function TopBar() {
           </button>
         </div>
       </header>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} toggle={menuButton} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} toggle={menuButton} active={active} />
     </>
   )
 }

@@ -4,17 +4,21 @@ import { site } from '../content/site'
 import { goTo, lockScroll, reducedMotion } from '../lib/motion'
 
 /**
- * Full-screen menu for phones. Wipes down over the page, traps focus between
- * the Close button and its links, and closes on Escape.
+ * Full-screen menu for phones. Grows out of the Menu button as a circle and
+ * shrinks back into it (from wherever it is, if you change your mind
+ * halfway), traps focus between the Close button and its links, and closes
+ * on Escape. The section you're in is marked.
  */
 export default function MobileMenu({
   open,
   onClose,
   toggle,
+  active = -1,
 }: {
   open: boolean
   onClose: () => void
   toggle: RefObject<HTMLButtonElement | null>
+  active?: number
 }) {
   const panel = useRef<HTMLDivElement>(null)
   const pending = useRef<string | null>(null)
@@ -25,13 +29,24 @@ export default function MobileMenu({
     const still = reducedMotion.matches
     gsap.killTweensOf([el, links])
 
+    // the circle's center (the Menu button) and a radius that covers the screen
+    const b = toggle.current?.getBoundingClientRect()
+    const x = b ? b.left + b.width / 2 : innerWidth - 24
+    const y = b ? b.top + b.height / 2 : 24
+    const r = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))
+
     if (open) {
+      const wasHidden = el.hidden
       el.hidden = false
       lockScroll(true)
       el.querySelector<HTMLElement>('a')?.focus()
       if (still) return
-      gsap.fromTo(el, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.8, ease: 'expo.inOut' })
-      gsap.fromTo(links, { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.06, delay: 0.3 })
+      if (wasHidden) {
+        gsap.set(el, { clipPath: `circle(0px at ${x}px ${y}px)` })
+        gsap.set(links, { yPercent: 110 })
+      }
+      gsap.to(el, { clipPath: `circle(${r}px at ${x}px ${y}px)`, duration: 0.45, ease: 'power3.out' })
+      gsap.to(links, { yPercent: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05, delay: 0.1 })
       return
     }
 
@@ -45,7 +60,7 @@ export default function MobileMenu({
       el.hidden = true
     }
     if (still) done()
-    else gsap.to(el, { clipPath: 'inset(100% 0 0 0)', duration: 0.6, ease: 'expo.inOut', onComplete: done })
+    else gsap.to(el, { clipPath: `circle(0px at ${x}px ${y}px)`, duration: 0.35, ease: 'power3.inOut', onComplete: done })
   }, [open, toggle])
 
   useEffect(() => {
@@ -74,9 +89,14 @@ export default function MobileMenu({
     <div id="menu" ref={panel} className="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
       <nav aria-label="Menu" className="site-grid">
         <ul className="col-span-full">
-          {site.nav.map((item) => (
+          {site.nav.map((item, i) => (
             <li key={item.href} className="menu__item">
-              <a href={item.href} onClick={go(item.href)} className="menu__link">
+              <a
+                href={item.href}
+                onClick={go(item.href)}
+                className="menu__link"
+                aria-current={active === i ? 'location' : undefined}
+              >
                 <span className="menu__link-inner">{item.label}</span>
               </a>
             </li>

@@ -3,7 +3,6 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 import SectionHead from '../components/SectionHead'
 import { site } from '../content/site'
 import { reducedMotion } from '../lib/motion'
-import { useRevealRows } from '../lib/reveal'
 import ProjectsScene from './ProjectsScene'
 import './projects-scene.css'
 
@@ -86,7 +85,6 @@ function WorkRows() {
   const list = useRef<HTMLOListElement>(null)
   const preview = useRef<HTMLDivElement>(null)
   const reel = useRef<HTMLDivElement>(null)
-  useRevealRows(list, '.work-row', { stagger: 0.1 })
 
   // The floating preview: trails the cursor, tilts with its speed, and slides
   // its reel to whichever project is hovered
