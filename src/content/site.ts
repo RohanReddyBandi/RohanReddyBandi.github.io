@@ -61,8 +61,8 @@ export const site = {
       title: 'This Very Website',
       line: 'You’re looking at it.',
       detail:
-        'A pixel duck in a pond you can throw around and feed, a name that signs itself, a wall of letters you zoom into to see the projects, and a cursor that leaves a thin glitched smoke trail. Built from scratch.',
-      tags: ['React', 'TypeScript', 'GSAP', 'WebGL', 'Canvas', 'SVG filters'],
+        'A duck in a little pixel pond, and a wall of letters you zoom into to see the projects. Built from scratch.',
+      tags: ['React', 'TypeScript', 'GSAP', 'WebGL', 'Canvas'],
       year: '2026',
       href: 'https://github.com/RohanReddyBandi/RohanReddyBandi.github.io',
       linkLabel: 'Source on GitHub',

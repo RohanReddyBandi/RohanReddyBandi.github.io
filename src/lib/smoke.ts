@@ -1,25 +1,24 @@
 import gsap from 'gsap'
-import { accentVec } from './accent'
+import { AQUA, toVec, ULTRAMARINE } from './palette'
 
 // The cursor's trail, after lenvalproperties.com: moving the pointer stirs a
 // small fluid simulation (WebGL2, the usual advect / project steps), and the
-// smoke it leaves swirls, drifts and fades. Here the smoke is a thin green
-// trail drawn broken: hard-edged pixel blocks, rows torn sideways, red and
-// blue split off along the flow, scanlines and the odd white block,
-// re-rolled ~14 times a second. Kept cheap: small
-// grids, all of a frame's splats in one pass, and the broken look drawn at
-// half resolution (it's blocky anyway). Runs only while there's smoke;
-// returns null where WebGL2 can't render to float textures.
+// smoke it leaves curls a little and fades. Kept quiet on purpose: a thin,
+// see-through wisp, aqua where it's fresh and ultramarine as it thins, gone in
+// about a third of a second. Kept cheap too: small grids, all of a frame's
+// splats in one pass, drawn at half resolution (it's soft anyway). Runs only
+// while there's smoke; returns null where WebGL2 can't render to float
+// textures.
 
 const SIM = 80 // velocity grid, short side
-const DYE = 200 // smoke grid, short side
+const DYE = 320 // smoke grid, short side: fine enough for a thin line
 const RES = 0.5 // canvas pixels per CSS pixel
-const RADIUS = 7 // splat radius, CSS px: a thin trail
-const FORCE = 3 // pointer px → velocity: enough to curl, not to fling
+const RADIUS = 5 // splat radius, CSS px: a thin trail
+const FORCE = 2.4 // pointer px → velocity: enough to curl, not to fling
 const JACOBI = 8 // pressure iterations
 const VEL_KEEP = 0.96 // velocity kept per frame (at 60fps)
-const DYE_KEEP = 0.94 // smoke kept per frame: gone in under half a second
-const IDLE = 1 // s without input before it stops
+const DYE_KEEP = 0.9 // smoke kept per frame
+const IDLE = 0.8 // s without input before it stops
 const MAX_SPLATS = 16 // per frame, one pass (matches the shader's arrays)
 
 const VERT = `#version 300 es
@@ -110,50 +109,22 @@ void main() {
   o = vec4(texture(uVelocity, vUv).xy - vec2(r - l, t - b), 0.0, 1.0);
 }`)
 
-// The broken look. Everything is in canvas pixels (half CSS pixels), keyed
-// to uTick (a whole number that steps ~14 times a second) so the glitch
-// jumps, not drifts. Smoke is either there or not, in two strengths, so its
-// edges stay hard; drawn solid over the page (premultiplied alpha).
+// Soft and see-through (premultiplied alpha)
 const DISPLAY = frag(`
 uniform sampler2D uDye;
-uniform sampler2D uVelocity;
-uniform vec2 uRes;
-uniform float uTick;
-uniform vec3 uBrand;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float on(vec2 uv, float edge) { return step(edge, texture(uDye, uv).x); }
+uniform vec3 uFresh;
+uniform vec3 uFaded;
 void main() {
-  vec2 px = vUv * uRes;
-  float here = texture(uDye, vUv).x;
-  // rows torn sideways, only where there's smoke
-  float bandH = 2.0 + floor(9.0 * hash(vec2(uTick, 1.3)));
-  float band = floor(px.y / bandH);
-  float tear = (hash(vec2(band, uTick)) - 0.5) * 2.0 * step(0.5, hash(vec2(band, uTick + 9.1)));
-  px.x += tear * 16.0 * smoothstep(0.04, 0.4, here);
-  // blocks, a different size in each patch
-  float size = floor(mix(1.0, 4.0, hash(floor(px / 40.0) + uTick * 0.37)));
-  vec2 uv = (floor(px / size) + 0.5) * size / uRes;
-  float body = on(uv, 0.12);
-  float core = on(uv, 0.42);
-  // channels pulled apart along the flow: red off one side, blue the other
-  vec2 flow = clamp(texture(uVelocity, uv).xy * 0.02, -5.0, 5.0);
-  vec2 split = (vec2(1.5, 0.0) + flow) / uRes;
-  float r = max(on(uv + split, 0.12) - body, 0.0);
-  float b = max(on(uv - split, 0.12) - body, 0.0);
-  vec3 c = uBrand * (0.75 * body + 0.25 * core) + vec3(1.0, 0.1, 0.35) * r + vec3(0.2, 0.5, 1.0) * b;
-  float a = clamp(body + r + b, 0.0, 1.0);
-  // the odd block flashes white
-  c = mix(c, vec3(1.0), step(0.985, hash(floor(px / 3.0) + uTick * 1.7)) * core);
-  // scanlines
-  c *= 0.75 + 0.25 * mod(floor(px.y), 2.0);
-  o = vec4(min(c, vec3(a)), a);
+  float d = texture(uDye, vUv).x;
+  float a = 0.42 * smoothstep(0.02, 0.5, d);
+  o = vec4(mix(uFaded, uFresh, smoothstep(0.06, 0.4, d)) * a, a);
 }`)
 
 type Target = { fbo: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number }
 type Double = { read: Target; write: Target; swap(): void }
 type Program = { prog: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 
-export class GlitchSmoke {
+export class Smoke {
   private gl: WebGL2RenderingContext
   private canvas: HTMLCanvasElement
   private buffer: WebGLBuffer
@@ -168,14 +139,13 @@ export class GlitchSmoke {
   private last: { x: number; y: number } | null = null
   private running = false
   private idle = 0
-  private time = 0
 
   /** null when this browser can't run it */
   static create(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false })
     if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null
     try {
-      return new GlitchSmoke(gl, canvas)
+      return new Smoke(gl, canvas)
     } catch {
       return null
     }
@@ -248,7 +218,7 @@ export class GlitchSmoke {
   }
 
   // Frees what it made but keeps the context: the canvas may get a new
-  // GlitchSmoke (React remounts), and a lost context can't be reused
+  // Smoke (React remounts), and a lost context can't be reused
   destroy() {
     gsap.ticker.remove(this.tick)
     const gl = this.gl
@@ -260,7 +230,6 @@ export class GlitchSmoke {
 
   private tick = (_time: number, deltaMs: number) => {
     const dt = Math.min(deltaMs / 1000, 1 / 30)
-    this.time += dt
     this.idle += dt
     if (this.idle > IDLE) {
       gsap.ticker.remove(this.tick)
@@ -335,10 +304,8 @@ export class GlitchSmoke {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     this.bind(this.programs.display, {
       uDye: this.dye!.read,
-      uVelocity: this.velocity!.read,
-      uRes: [this.canvas.width, this.canvas.height],
-      uTick: Math.floor(this.time * 14),
-      uBrand: accentVec,
+      uFresh: toVec(AQUA),
+      uFaded: toVec(ULTRAMARINE),
     })
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }

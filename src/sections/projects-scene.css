@@ -9,8 +9,8 @@
   min-height: 560px;
   overflow: hidden;
   background:
-    radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent) 1px, transparent 1.6px) 0 0 / 20px 20px,
-    var(--deep);
+    radial-gradient(circle, color-mix(in srgb, var(--ultramarine) 55%, transparent) 1px, transparent 1.6px) 0 0 / 20px 20px,
+    var(--bg);
 }
 
 /* One 3D space for the letters and the cards, so they weave between each
@@ -36,12 +36,12 @@
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  color: var(--accent);
+  color: var(--ultramarine);
   font-family: var(--font-condensed);
   font-weight: 400;
   line-height: 1;
   text-transform: uppercase;
-  /* the dark green side, for the stacked, extruded look */
+  /* the darker side, for the stacked, extruded look */
   text-shadow:
     -0.035em 0.02em 0 var(--shadow),
     -0.07em 0.04em 0 var(--shadow);
@@ -78,8 +78,8 @@
   z-index: 1;
   padding: 0.5rem 0.75rem;
   background: var(--fg);
-  box-shadow: 0 0 0 2px var(--deep);
-  color: var(--deep);
+  box-shadow: 0 0 0 2px var(--bg);
+  color: var(--bg);
   white-space: nowrap;
   rotate: -7deg;
   animation: pj-tag-wiggle 2.4s ease-in-out infinite;
@@ -87,7 +87,7 @@
 
 .pj-card__link:hover .pj-card__tag,
 .pj-card__link:focus-visible .pj-card__tag {
-  background: var(--brand);
+  background: var(--accent);
 }
 
 @keyframes pj-tag-wiggle {
@@ -118,13 +118,13 @@
   border: 0;
 }
 
-/* a dark strip, so the green text reads over the green letters */
+/* a dark strip, so the text reads over the letters */
 .pj-card__caption {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.5rem 0.6rem;
-  background: var(--deep);
+  background: var(--bg);
   color: var(--accent);
   white-space: nowrap;
 }
@@ -137,7 +137,7 @@
 
 .pj-card__line {
   margin-left: 0.9em;
-  color: color-mix(in srgb, var(--accent) 60%, var(--deep));
+  color: color-mix(in srgb, var(--accent) 60%, var(--bg));
 }
 
 .pj-card__code {
@@ -166,7 +166,7 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-/* The green layer that you fly into (drawn by render() in
+/* The blue layer that you fly into (drawn by render() in
    ProjectsScene.tsx) */
 .pj-mask {
   position: absolute;

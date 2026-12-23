@@ -153,119 +153,18 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* The duck (easter egg) and its confetti                              */
+/* The cursor's trail and action tag (Cursor.tsx)                      */
 /* ------------------------------------------------------------------ */
-
-.duck {
-  position: fixed;
-  bottom: clamp(0.25rem, 1.5svh, 1rem);
-  left: 0;
-  z-index: 70;
-  padding: 6px;
-}
-
-.duck__bird {
-  display: block;
-  width: clamp(44px, 3.6vw, 60px);
-  transform-origin: 50% 90%;
-}
-
-.duck__bird img {
-  display: block;
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
-}
-
-.duck__bubble {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  padding: 4px 6px;
-  background: var(--accent);
-  color: var(--bg);
-  white-space: nowrap;
-  opacity: 0;
-  translate: 0 6px;
-  transition:
-    opacity 0.2s,
-    translate 0.3s var(--ease-out);
-}
-
-.duck__bubble.is-shown {
-  opacity: 1;
-  translate: 0 0;
-}
-
-.confetti {
-  position: fixed;
-  inset: 0;
-  z-index: 75;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* ------------------------------------------------------------------ */
-/* Glitch cursor (see Cursor.tsx): the page bugging out under the      */
-/* system pointer, a smoke trail and an action tag. Safari/Firefox     */
-/* (.cursor-lite) get the smoke and the tag.                           */
-/* ------------------------------------------------------------------ */
-
-/* Size of the (invisible) glitch region; tweened between modes */
-@property --shape {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 44px;
-}
 
 .cursor {
-  --shape: 44px;
   display: none;
-  transition: --shape 0.5s var(--ease-out);
 }
 
-.cursor-full .cursor,
-.cursor-lite .cursor {
+.cursor.is-on {
   display: block;
 }
 
-.cursor[data-mode="link"] {
-  --shape: 56px;
-}
-
-.cursor[data-mode="open"] {
-  --shape: 80px;
-}
-
-.cursor__glitch {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 95;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.cursor-full .cursor__glitch {
-  backdrop-filter: url(#cursor-glitch);
-}
-
-.cursor-lite .cursor__glitch {
-  display: none;
-}
-
-/* Filtered box is 1/0.7 of the region, which is clipped to its middle */
-.cursor__head {
-  width: calc(var(--shape) / 0.7);
-  height: calc(var(--shape) / 0.7);
-}
-
-.cursor.is-visible .cursor__head {
-  visibility: visible;
-}
-
-/* The glitched smoke trail (lib/glitchSmoke.ts) */
+/* lib/smoke.ts */
 .cursor__smoke {
   position: fixed;
   inset: 0;
@@ -274,7 +173,6 @@
   height: 100%;
   pointer-events: none;
   visibility: hidden;
-  image-rendering: pixelated;
 }
 
 /* Action tag beside the pointer */
@@ -300,11 +198,4 @@
 .cursor.is-visible .cursor__tag.is-shown {
   opacity: 1;
   scale: 1;
-}
-
-.cursor__defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
 }

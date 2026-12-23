@@ -10,7 +10,7 @@ import RollLink from './RollLink'
 /**
  * Fixed top bar. Transparent over the hero; once you scroll it gets a solid
  * backing, tucks away while you scroll down and comes back when you scroll up.
- * A green bar under the nav marks the section you're in, gliding from one
+ * A thin bar under the nav marks the section you're in, gliding from one
  * link to the next as you scroll.
  */
 export default function TopBar() {

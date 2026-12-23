@@ -6,9 +6,9 @@ import { scrollToY } from '../lib/motion'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// Projects, after wodniack.dev's work section. A green grid with a dark pill
+// Projects, after wodniack.dev's work section. A blue grid with a dark pill
 // reading PROJECTS scrolls in; the section pins and you fly into the pill
-// (the green layer scales up around it) while each letter's stacked copies fan
+// (the blue layer scales up around it) while each letter's stacked copies fan
 // out sideways into a wall: eight rows, P / R / O / J / E / C / T / S, each
 // letter repeated across the screen, wobbling in 3D. The project cards then
 // slide sideways across the wall in two lanes, weaving between the letters,
@@ -90,7 +90,7 @@ function computeLayout(el: HTMLElement): Layout {
   }
 }
 
-/** The green layer's shapes: the fill with a pill-shaped hole, the grid
+/** The blue layer's shapes: the fill with a pill-shaped hole, the grid
  *  squares and a ring around the hole */
 function maskPaths({ w, h, pillW, pillH }: Layout) {
   const cx = w / 2
@@ -185,7 +185,7 @@ export default function ProjectsScene({ shot }: { shot: (project: (typeof site.w
       }),
     )
 
-    // The green layer is drawn on a canvas at each frame's zoom. As a scaled
+    // The blue layer is drawn on a canvas at each frame's zoom. As a scaled
     // SVG the browser had to re-raster the whole screen at a new size every
     // frame, and Dia couldn't keep up: it showed holes and missing tiles.
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -194,8 +194,8 @@ export default function ProjectsScene({ shot }: { shot: (project: (typeof site.w
     const mctx = mask.getContext('2d')!
     const paths = maskPaths(L)
     const root = getComputedStyle(document.documentElement)
-    const brand = root.getPropertyValue('--brand').trim()
-    const deep = root.getPropertyValue('--deep').trim()
+    const ground = root.getPropertyValue('--ultramarine').trim()
+    const ink = root.getPropertyValue('--bg').trim()
     let drawnAt = 0
     const drawMask = (s: number) => {
       if (s === drawnAt) return
@@ -204,11 +204,11 @@ export default function ProjectsScene({ shot }: { shot: (project: (typeof site.w
       mctx.clearRect(0, 0, mask.width, mask.height)
       // scaled about the screen's center
       mctx.setTransform(dpr * s, 0, 0, dpr * s, (L.w / 2) * (1 - s) * dpr, (L.h / 2) * (1 - s) * dpr)
-      mctx.fillStyle = brand
+      mctx.fillStyle = ground
       mctx.fill(paths.fill, 'evenodd')
       mctx.save()
       mctx.clip(paths.fill, 'evenodd')
-      mctx.strokeStyle = deep
+      mctx.strokeStyle = ink
       mctx.lineWidth = 1
       mctx.stroke(paths.grid)
       mctx.restore()
@@ -237,7 +237,7 @@ export default function ProjectsScene({ shot }: { shot: (project: (typeof site.w
       // m: progress through the wall (the cards' time)
       const m = clamp01((p - inEnd) / (outStart - inEnd))
 
-      // The green layer scales up around the pill, exponentially so the zoom
+      // The blue layer scales up around the pill, exponentially so the zoom
       // feels steady, and steps aside once it's past the screen edges
       const hidden = q > 0.995
       mask.style.visibility = hidden ? 'hidden' : 'visible'

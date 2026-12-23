@@ -2,26 +2,27 @@
   Design tokens. Only these colors exist: the default Tailwind palette is
   cleared so nothing off-system sneaks in.
 
-  --accent is the one bright color, used sparingly. Canvas code reads it
-  from src/lib/accent.ts, so change both together.
+  The palette is noctilucent clouds: aqua and ultramarine over a night sky.
+  Aqua is the accent, used sparingly for small things; ultramarine is for
+  areas and never for text (it's too dark to read on the background).
+  Canvas code reads both from src/lib/palette.ts, so change them together.
 */
 
 :root {
-  /* the neutrals lean a touch toward the green, so the greys and the
-     accent read as one palette */
-  --bg: #0a0c0b;
-  --bg-raised: #111412;
-  --fg: #ecefe9;
-  --muted: #878d88;
-  --line: rgb(236 239 233 / 0.12);
-  --brand: #2bef6a;
-  --accent: var(--brand);
-  /* the hero's ink and the Projects scene's ground; dark green letter
-     shadows */
-  --deep: #02170a;
-  --shadow: #0b5c27;
-  /* (a plain variable, not a theme one: Tailwind drops theme variables no
-     utility class uses) */
+  --aqua: #8ceaef;
+  --ultramarine: #2e4ad1;
+  --bg: #090d16;
+  --bg-raised: #111726;
+  --fg: #e9edf5;
+  --muted: #8b94a8;
+  --line: rgb(233 237 245 / 0.12);
+  --accent: var(--aqua);
+  /* the sides of the Projects letters */
+  --shadow: #18266e;
+  /* plain variables, not theme ones: Tailwind drops theme variables no
+     utility class uses. Apple doesn't license San Francisco as a web font, so
+     other devices get General Sans, which the site already loads. */
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Display", "General Sans", "Helvetica Neue", Arial, sans-serif;
   --font-condensed: "Tanker", "Arial Narrow", Impact, sans-serif;
 
   --gutter: clamp(1rem, 3.2vw, 2.75rem);
