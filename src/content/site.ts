@@ -83,7 +83,7 @@ export const site = {
     },
     {
       title: 'North Allegheny Senior High School',
-      caption: '4.38 GPA',
+      caption: '4.32 GPA',
       when: 'Class of 2026',
       line: '',
       under: [],
