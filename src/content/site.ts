@@ -79,7 +79,7 @@ export const site = {
       caption: 'B.S. Computer Science',
       when: '2026 – 2030',
       line: '',
-      under: [{ title: 'The Data Mine', caption: 'General cohort', when: '[YEAR]', line: '' }],
+      under: [{ title: 'The Data Mine', caption: 'General cohort', when: '2026 – 2027', line: '' }],
     },
     {
       title: 'North Allegheny Senior High School',

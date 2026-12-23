@@ -22,7 +22,6 @@ them for your own anytime with the same names.
 | Placeholder | Where it shows |
 | --- | --- |
 | `clock.city` / `clock.timeZone` | Top bar clock. Set to West Lafayette; change if you'd rather not. |
-| The Data Mine `when: '[YEAR]'` | Education, nested under Purdue |
 | The Data Mine `line: ''` | Optional: one line on what you worked on |
 | Work `year` | Duck Days 2026, TRADR 2026, Compound Growth 2025, from each repo's first commit |
 
