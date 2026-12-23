@@ -23,6 +23,9 @@ const R = WORD.length
 const ZOOM_IN = 1.4
 const PER_CARD = 1.15
 const ZOOM_OUT = 1.1
+// How long a card takes to cross, counted in gaps between cards: about two
+// and a half are on screen at a time, however many projects there are
+const CROSS = 2.55
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
@@ -222,9 +225,9 @@ export default function ProjectsScene({ shot }: { shot: (project: (typeof site.w
     cards.forEach((card, i) => (card.style.width = `${L.cardW * sizes[i % sizes.length]}px`))
 
     // Card timing within the middle phase: each crosses the screen over
-    // SPAN of it, staggered so two are on screen at a time
-    const SPAN = n > 1 ? 0.46 : 1
-    const step = n > 1 ? (1 - SPAN) / (n - 1) : 0
+    // SPAN of it, one starting every "step"
+    const step = 1 / (n - 1 + CROSS)
+    const SPAN = CROSS * step
     const total = ZOOM_IN + PER_CARD * n + ZOOM_OUT
     const inEnd = ZOOM_IN / total
     const outStart = 1 - ZOOM_OUT / total

@@ -13,7 +13,8 @@ push to `main` and the site redeploys.
 TRADR and Compound Growth screenshots are real captures from their live sites
 (`src/assets/work/tradr-*.webp`, `compound-growth-*.webp`). Duck Days is a real
 capture of its widgets in the iPhone simulator, set in a drawn phone outline
-(`duck-days-*.webp`), with sample countdowns. And "This Very
+(`duck-days-*.webp`), with sample countdowns. Sunroad is your own in-game photo
+(`sunroad-*.webp`). And "This Very
 Website" shows the site inside itself (`this-website-*.webp`). Swap any of
 them for your own anytime with the same names.
 
@@ -23,7 +24,7 @@ them for your own anytime with the same names.
 | --- | --- |
 | `clock.city` / `clock.timeZone` | Top bar clock. Set to West Lafayette; change if you'd rather not. |
 | The Data Mine `line: ''` | Optional: one line on what you worked on |
-| Work `year` | Duck Days 2026, TRADR 2026, Compound Growth 2025, from each repo's first commit |
+| Work `year` | Duck Days 2026, TRADR 2026, Compound Growth 2025, Sunroad 2026, from each repo's first commit |
 
 ## If you change your name or tagline
 

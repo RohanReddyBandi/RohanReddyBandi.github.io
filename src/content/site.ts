@@ -58,6 +58,19 @@ export const site = {
       self: false,
     },
     {
+      title: 'Sunroad',
+      line: 'An endless driving game.',
+      detail:
+        'Pick a car and drive a road that never ends, through Indiana or past Japan’s lakes and temples. Friends can join you. It all runs in the browser.',
+      tags: ['TypeScript', 'Three.js', 'WebGL', 'Rapier'],
+      year: '2026',
+      href: 'https://sunroad-xi.vercel.app/',
+      linkLabel: 'Live site',
+      shot: 'sunroad',
+      code: 'SR',
+      self: false,
+    },
+    {
       title: 'This Very Website',
       line: 'You’re looking at it.',
       detail:
