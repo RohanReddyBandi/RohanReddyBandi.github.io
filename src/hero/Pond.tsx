@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import duckUrl from '../assets/duck.svg'
 import { reducedMotion } from '../lib/motion'
 import { quack } from '../lib/quack'
+import { pageReady } from '../lib/sequence'
 import { PondScene } from './pondScene'
 
 // The little pond at the side of the hero (the scene itself is in
@@ -28,9 +29,10 @@ export default function Pond() {
     const size = new ResizeObserver(() => scene.layout(el.clientWidth))
     size.observe(el)
 
-    // only run while it's on screen
+    // only run while it's on screen, and not behind the intro
+    let live = true
     const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? scene.start() : scene.stop()))
-    seen.observe(el)
+    pageReady.then(() => live && seen.observe(el))
 
     // it watches the pointer anywhere over the hero
     const hero = el.closest('section')!
@@ -47,6 +49,7 @@ export default function Pond() {
     button.addEventListener('click', onPress)
 
     return () => {
+      live = false
       size.disconnect()
       seen.disconnect()
       scene.stop()
