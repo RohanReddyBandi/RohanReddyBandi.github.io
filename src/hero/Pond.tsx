@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import duckUrl from '../assets/duck.svg'
-import { burp, quack, wakeAudio } from '../lib/duckSounds'
+import { burp } from '../lib/burp'
+import { quack, wakeAudio } from '../lib/duckSounds'
 import { reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
 import { PondScene } from './pondScene'

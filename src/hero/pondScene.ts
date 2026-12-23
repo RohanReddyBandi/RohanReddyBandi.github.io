@@ -68,7 +68,11 @@ const FEED_ME = 'Feed me!'
 const BURP = '*burp*'
 
 /** What the scene tells the page */
-type Voice = { say: (text: string) => void; burp: (seconds: number) => void }
+type Voice = {
+  say: (text: string) => void
+  /** Returns how long it'll go on, in seconds */
+  burp: (meal: number) => number
+}
 
 type Sprites = { look: Map<string, HTMLCanvasElement>; blink: HTMLCanvasElement }
 
@@ -308,15 +312,14 @@ export class PondScene {
 
   private burp() {
     if (this.still) {
-      this.voice.burp(0.6)
+      this.voice.burp(1)
       this.say(BURP)
       setTimeout(() => this.say(this.waiting ? FEED_ME : ''), 1500)
       return
     }
     this.burpFrom = this.t
-    this.burpFor = 0.45 + 0.15 * Math.max(1, this.eaten)
+    this.burpFor = this.voice.burp(Math.max(1, this.eaten))
     this.eaten = 0
-    this.voice.burp(this.burpFor)
     const d = this.duck
     this.poke(d.x - 9, d.y, 1.1)
     this.poke(d.x + 9, d.y, 1.1)
@@ -332,7 +335,7 @@ export class PondScene {
     const { t, askFrom } = this
     const hungry = !this.crumbs.length && this.eating < 0
     const asking = this.waiting || (t > askFrom && t < askFrom + 4)
-    this.say(t < this.burpFrom + 1.5 ? BURP : asking && hungry ? FEED_ME : '')
+    this.say(t < this.burpFrom + this.burpFor + 0.7 ? BURP : asking && hungry ? FEED_ME : '')
   }
 
   /** One mouthful, from the head going down to the last chew */
@@ -549,7 +552,9 @@ export class PondScene {
     // head down for the bread, then little nods as it chews
     const dip = eating < 0 ? 0 : eating < DIP ? Math.round(Math.sin((eating / DIP) * Math.PI) * 5) : 0
     const chewing = eating > DIP && Math.sin(eating * 26) > 0
-    const open = burping ? 2 : chewing || (eating >= 0 && eating < DIP / 2) ? 1 : 0
+    // its mouth opens and closes with the sound
+    const through = (t - this.burpFrom) / this.burpFor
+    const open = burping ? (through > 0.22 && through < 0.82 ? 2 : 1) : chewing || (eating >= 0 && eating < DIP / 2) ? 1 : 0
     const bob = still ? 0 : Math.round(Math.sin(t * 1.7) * 0.6) - dip + (burping ? 1 : 0)
     const up = Math.round(d.hop)
     ctx.save()

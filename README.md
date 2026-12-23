@@ -42,6 +42,7 @@ Still to fill in (resume, a Duck Days screenshot, a few years): see [CHECKLIST.m
 | `src/content/site.ts` | All copy and links. Anything in `[BRACKETS]` is a placeholder. |
 | `src/sections/` | One file per page section |
 | `src/hero/Pond.tsx`, `pondScene.ts`, `pondShape.ts` | The little duck pond beside the name. Hover the duck, then press it or the water to feed it |
+| `src/lib/burp.ts`, `src/components/BurpTuner.tsx` | The duck's burp. Add `?burp` to the URL for sliders to tune it by ear; the defaults are `BURP` |
 | `src/components/WalkingDuck.tsx` | Easter egg: a duck crosses the bottom of the page now and then, as the Duck Days Santa in December. Click it for breadcrumbs. Add `?duck` to the URL to see it right away |
 | `404.html`, `src/not-found.tsx` | The "Page not found." page GitHub Pages serves for missing URLs |
 | `src/assets/work/` | Project screenshots: `<name>-1600.webp` and `<name>-800.webp`, 16:10 |
