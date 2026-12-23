@@ -33,7 +33,7 @@ Every push to `main` builds the site and publishes `dist/` to GitHub Pages throu
 
 One-time setup (already done for this repo): **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-Still to fill in (resume, a Duck Days screenshot, a few years): see [CHECKLIST.md](CHECKLIST.md).
+Still to fill in: see [CHECKLIST.md](CHECKLIST.md).
 
 ## Where things live
 
@@ -44,6 +44,7 @@ Still to fill in (resume, a Duck Days screenshot, a few years): see [CHECKLIST.m
 | `src/hero/Pond.tsx`, `pondScene.ts`, `pondShape.ts` | The little duck pond beside the name. Hover the duck, then press it or the water to feed it |
 | `src/lib/burp.ts`, `src/components/BurpTuner.tsx` | The duck's burp. Add `?burp` to the URL for sliders to tune it by ear; the defaults are `BURP` |
 | `src/components/WalkingDuck.tsx` | Easter egg: a duck crosses the bottom of the page now and then, as the Duck Days Santa in December. Click it for breadcrumbs. Add `?duck` to the URL to see it right away |
+| `src/components/Cursor.tsx` | The rings that trail the mouse and shatter over links, after [Codrops' sketch 015](https://github.com/codrops/codrops-sketches/tree/main/015-custom-cursor-filter-3) (MIT) |
 | `404.html`, `src/not-found.tsx` | The "Page not found." page GitHub Pages serves for missing URLs |
 | `src/assets/work/` | Project screenshots: `<name>-1600.webp` and `<name>-800.webp`, 16:10 |
 | `public/resume.pdf` | Your resume. Resume links only appear once this file exists. |
