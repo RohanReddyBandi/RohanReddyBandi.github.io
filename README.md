@@ -42,7 +42,7 @@ Still to fill in (resume, a Duck Days screenshot, a few years): see [CHECKLIST.m
 | `src/content/site.ts` | All copy and links. Anything in `[BRACKETS]` is a placeholder. |
 | `src/sections/` | One file per page section |
 | `src/hero/Pond.tsx`, `pondScene.ts`, `pondShape.ts` | The little duck pond beside the name. Hover the duck, then press it or the water to feed it |
-| `src/components/WalkingDuck.tsx` | Easter egg: a duck in a Santa hat crosses the bottom of the page now and then. Add `?duck` to the URL to see it right away |
+| `src/components/WalkingDuck.tsx` | Easter egg: a duck crosses the bottom of the page now and then, in a Santa hat in December. Add `?duck` to the URL to see it right away |
 | `404.html`, `src/not-found.tsx` | The "Page not found." page GitHub Pages serves for missing URLs |
 | `src/assets/work/` | Project screenshots: `<name>-1600.webp` and `<name>-800.webp`, 16:10 |
 | `public/resume.pdf` | Your resume. Resume links only appear once this file exists. |

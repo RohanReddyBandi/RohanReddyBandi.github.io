@@ -1,13 +1,14 @@
 import gsap from 'gsap'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import duckUrl from '../assets/duck-santa.svg'
+import santaUrl from '../assets/duck-santa.svg'
+import duckUrl from '../assets/duck.svg'
 import { quack } from '../lib/duckSounds'
 import { reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
 
-// Easter egg: Ducky in a Santa hat (the one from Duck Days), waddling along
-// the bottom edge now and then. Click it and it stops to say Merry Christmas,
-// then hurries off. ?duck in the URL summons it at once.
+// Easter egg: Ducky waddles along the bottom edge now and then. Click it and
+// it stops to say something, then hurries off. In December it wears the Santa
+// hat from Duck Days. ?duck in the URL summons it at once.
 
 const FIRST = [18000, 40000] // ms after the page is ready
 const AGAIN = [60000, 120000]
@@ -15,6 +16,9 @@ const MAX_VISITS = 3
 const CROSSING_S = 11
 const STOP_S = 2.2
 const EDGE = 10 // px the speech bubble keeps from the sides of the screen
+
+const plain = { img: duckUrl, says: 'Quack!', label: 'A duck. Press to say hello.' }
+const santa = { img: santaUrl, says: 'Merry Christmas!', label: 'A duck in a Santa hat. Press to say hello.' }
 
 const between = ([a, b]: number[]) => a + Math.random() * (b - a)
 
@@ -25,6 +29,7 @@ export default function WalkingDuck() {
   const greet = useRef<() => void>(() => {})
   const [walking, setWalking] = useState(false)
   const [said, setSaid] = useState(false)
+  const [duck] = useState(() => (new Date().getMonth() === 11 ? santa : plain))
 
   // Schedule visits
   useEffect(() => {
@@ -110,12 +115,12 @@ export default function WalkingDuck() {
   if (!walking) return null
 
   return (
-    <button ref={root} type="button" className="walking-duck" onClick={onClick} aria-label="A duck in a Santa hat. Press to say hello.">
+    <button ref={root} type="button" className="walking-duck" onClick={onClick} aria-label={duck.label}>
       <span ref={bubble} className={`duck-says ${said ? 'is-shown' : ''}`} aria-hidden="true">
-        Merry Christmas!
+        {duck.says}
       </span>
       <span ref={bird} className="walking-duck__bird">
-        <img src={duckUrl} alt="" width={38} height={32} />
+        <img src={duck.img} alt="" width={38} height={32} />
       </span>
     </button>
   )
