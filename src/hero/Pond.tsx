@@ -7,20 +7,20 @@ import { PondScene } from './pondScene'
 
 // The little pond at the side of the hero (the scene itself is in
 // pondScene.ts). This part wires it to the page: size, pointer, sounds, the
-// duck's speech bubble, and a button over it so it can be tabbed to and
+// duck's words, and a button over it so it can be tabbed to and
 // pressed. Pressing the duck, or the water, drops it some bread.
 
 export default function Pond() {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const duck = useRef<HTMLButtonElement>(null)
-  const bubble = useRef<HTMLSpanElement>(null)
+  const words = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const el = root.current!
     const water = canvas.current!
     const button = duck.current!
-    const says = bubble.current!
+    const says = words.current!
     const scene = new PondScene(water, button, reducedMotion.matches, {
       say: (text) => {
         if (text) says.textContent = text // keep the old words while it fades
@@ -99,7 +99,7 @@ export default function Pond() {
     <div ref={root} className="pond">
       <canvas ref={canvas} className="pond__canvas" aria-hidden="true" />
       <button ref={duck} type="button" className="pond__duck" aria-label="Ducky the rubber duck. Press to feed it.">
-        <span ref={bubble} className="duck-says" aria-hidden="true" />
+        <span ref={words} className="duck-says" aria-hidden="true" />
       </button>
     </div>
   )

@@ -2,20 +2,21 @@ import gsap from 'gsap'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import santaUrl from '../assets/duck-santa.svg'
 import duckUrl from '../assets/duck.svg'
+import { crumbs } from '../lib/crumbs'
 import { quack } from '../lib/duckSounds'
 import { reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
 
 // Easter egg: Ducky waddles along the bottom edge now and then. Click it and
-// it stops to say something, then hurries off. In December it wears the Santa
-// hat from Duck Days. ?duck in the URL summons it at once.
+// it quacks, bursts into breadcrumbs, and hurries off. In December it's the
+// Santa duck from Duck Days. ?duck in the URL summons it at once.
 
 const FIRST = [18000, 40000] // ms after the page is ready
 const AGAIN = [60000, 120000]
 const MAX_VISITS = 3
 const CROSSING_S = 11
-const STOP_S = 2.2
-const EDGE = 10 // px the speech bubble keeps from the sides of the screen
+const DASH = 2.6 // times faster, once clicked
+const EDGE = 10 // px its words keep from the sides of the screen
 
 const plain = { img: duckUrl, says: 'Quack!', label: 'A duck. Press to say hello.' }
 const santa = { img: santaUrl, says: 'Merry Christmas!', label: 'A duck in a Santa hat. Press to say hello.' }
@@ -25,8 +26,8 @@ const between = ([a, b]: number[]) => a + Math.random() * (b - a)
 export default function WalkingDuck() {
   const root = useRef<HTMLButtonElement>(null)
   const bird = useRef<HTMLSpanElement>(null)
-  const bubble = useRef<HTMLSpanElement>(null)
-  const greet = useRef<() => void>(() => {})
+  const words = useRef<HTMLSpanElement>(null)
+  const walk = useRef<gsap.core.Tween | null>(null)
   const [walking, setWalking] = useState(false)
   const [said, setSaid] = useState(false)
   const [duck] = useState(() => (new Date().getMonth() === 11 ? santa : plain))
@@ -62,14 +63,11 @@ export default function WalkingDuck() {
   useLayoutEffect(() => {
     if (!walking) return
     const el = root.current!
-    let going: gsap.core.Tween | undefined
     const ctx = gsap.context(() => {
       const width = el.offsetWidth
-      const waddle = gsap
-        .timeline()
-        .fromTo(bird.current, { rotation: -7 }, { rotation: 7, duration: 0.2, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 0)
-        .to(bird.current, { y: -3, duration: 0.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 0)
-      const walk = gsap.fromTo(
+      gsap.fromTo(bird.current, { rotation: -7 }, { rotation: 7, duration: 0.2, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+      gsap.to(bird.current, { y: -3, duration: 0.1, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+      walk.current = gsap.fromTo(
         el,
         { x: window.innerWidth + width },
         {
@@ -83,40 +81,31 @@ export default function WalkingDuck() {
           },
         },
       )
-      greet.current = () => {
-        walk.pause()
-        waddle.pause()
-        gsap.fromTo(bird.current, { scale: 1, rotation: 0 }, { scale: 1.2, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' })
-        going?.kill()
-        going = gsap.delayedCall(STOP_S, () => {
-          waddle.play()
-          walk.timeScale(2).play()
-        })
-      }
     }, el)
-    return () => {
-      going?.kill()
-      ctx.revert()
-    }
+    return () => ctx.revert()
   }, [walking])
 
   const onClick = () => {
-    // slide the bubble along if it would run off the side of the screen
-    const b = bubble.current!
-    b.style.setProperty('--shift', '0px')
-    const { left, right } = b.getBoundingClientRect()
+    // slide the words along if they'd run off the side of the screen
+    const w = words.current!
+    w.style.setProperty('--shift', '0px')
+    const { left, right } = w.getBoundingClientRect()
     const shift = Math.max(EDGE - left, Math.min(0, window.innerWidth - EDGE - right))
-    b.style.setProperty('--shift', `${shift}px`)
+    w.style.setProperty('--shift', `${shift}px`)
+
+    const r = bird.current!.getBoundingClientRect()
     quack()
+    crumbs(r.left + r.width / 2, r.top + r.height / 3)
     setSaid(true)
-    greet.current()
+    gsap.fromTo(bird.current, { scale: 1 }, { scale: 1.25, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' })
+    walk.current?.timeScale(DASH) // startled: off it goes
   }
 
   if (!walking) return null
 
   return (
     <button ref={root} type="button" className="walking-duck" onClick={onClick} aria-label={duck.label}>
-      <span ref={bubble} className={`duck-says ${said ? 'is-shown' : ''}`} aria-hidden="true">
+      <span ref={words} className={`duck-says ${said ? 'is-shown' : ''}`} aria-hidden="true">
         {duck.says}
       </span>
       <span ref={bird} className="walking-duck__bird">

@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import { BREAD, CRUST } from '../lib/palette'
 import { drawReeds, drift, HULL, level, pondShape, RAMP, type PondShape } from './pondShape'
 
 // A little pond at night, with Ducky (the Duck Days duck) paddling about in
@@ -59,8 +60,6 @@ const OPEN: [number, number, number, string][][] = [
 ]
 
 const PUFF = '#b9f2f5'
-const CRUST = '#b0702f'
-const BREAD = '#f0cd92'
 
 /** A bit of bread, and where the duck sits to eat it */
 type Crumb = { x: number; y: number; z: number; vz: number; spotX: number; spotY: number; side: number }
@@ -309,13 +308,13 @@ export class PondScene {
 
   private burp() {
     if (this.still) {
-      this.voice.burp(0.5)
+      this.voice.burp(0.6)
       this.say(BURP)
       setTimeout(() => this.say(this.waiting ? FEED_ME : ''), 1500)
       return
     }
     this.burpFrom = this.t
-    this.burpFor = 0.3 + 0.13 * Math.max(1, this.eaten)
+    this.burpFor = 0.45 + 0.15 * Math.max(1, this.eaten)
     this.eaten = 0
     this.voice.burp(this.burpFor)
     const d = this.duck
@@ -587,7 +586,7 @@ export class PondScene {
   /** Keep the (invisible) button over the duck. Only when it's moved a cell. */
   private place() {
     const d = this.duck
-    // its head (and so its speech bubble) is on the side it faces
+    // its head (and so its words) is on the side it faces
     const facing = d.facing < 0 ? 'left' : 'right'
     if (this.hit.dataset.facing !== facing) this.hit.dataset.facing = facing
     const at = `translate(${(Math.round(d.x) - W / 2) * this.P}px, ${(Math.round(d.y) - HULL) * this.P}px)`
