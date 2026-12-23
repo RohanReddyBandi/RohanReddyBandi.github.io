@@ -1,6 +1,7 @@
 import Cursor from './components/Cursor'
 import Intro from './components/Intro'
 import TopBar from './components/TopBar'
+import WalkingDuck from './components/WalkingDuck'
 import Hero from './hero/Hero'
 import Contact from './sections/Contact'
 import Experience from './sections/Experience'
@@ -18,6 +19,7 @@ export default function App() {
         <Contact />
       </main>
 
+      <WalkingDuck />
       <Intro />
       <Cursor />
     </>

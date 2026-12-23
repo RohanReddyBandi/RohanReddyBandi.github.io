@@ -1,23 +1,33 @@
 import { useEffect, useRef } from 'react'
 import duckUrl from '../assets/duck.svg'
+import { burp, quack, wakeAudio } from '../lib/duckSounds'
 import { reducedMotion } from '../lib/motion'
-import { quack } from '../lib/quack'
 import { pageReady } from '../lib/sequence'
 import { PondScene } from './pondScene'
 
 // The little pond at the side of the hero (the scene itself is in
-// pondScene.ts). This part wires it to the page: size, pointer, and a button
-// over the duck so it can be tabbed to and pressed.
+// pondScene.ts). This part wires it to the page: size, pointer, sounds, the
+// duck's speech bubble, and a button over it so it can be tabbed to and
+// pressed. Pressing the duck, or the water, drops it some bread.
 
 export default function Pond() {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const duck = useRef<HTMLButtonElement>(null)
+  const bubble = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const el = root.current!
+    const water = canvas.current!
     const button = duck.current!
-    const scene = new PondScene(canvas.current!, button, reducedMotion.matches)
+    const says = bubble.current!
+    const scene = new PondScene(water, button, reducedMotion.matches, {
+      say: (text) => {
+        if (text) says.textContent = text // keep the old words while it fades
+        says.classList.toggle('is-shown', text !== '')
+      },
+      burp,
+    })
 
     const img = new Image()
     img.src = duckUrl
@@ -36,17 +46,39 @@ export default function Pond() {
 
     // it watches the pointer anywhere over the hero
     const hero = el.closest('section')!
+    const at = (e: MouseEvent) => {
+      const box = water.getBoundingClientRect()
+      return [e.clientX - box.left, e.clientY - box.top] as const
+    }
     const onPoint = (e: PointerEvent) => {
-      const box = canvas.current!.getBoundingClientRect()
-      scene.pointerAt(e.clientX - box.left, e.clientY - box.top, e.type === 'pointerdown')
+      const onWater = scene.pointerAt(...at(e), e.type === 'pointerdown')
+      water.classList.toggle('is-water', onWater)
     }
-    const onPress = () => {
-      quack()
-      scene.hop()
+    const onClick = (e: MouseEvent) => {
+      if (button.contains(e.target as Node)) {
+        quack()
+        scene.press()
+      } else {
+        wakeAudio()
+        scene.feed(...at(e))
+      }
     }
+
+    // "Feed me!" on hover or keyboard focus. Nothing hovers on a touch
+    // screen, so there it asks once by itself.
+    const onAsk = (e: Event) => {
+      if (e.type === 'focus' ? button.matches(':focus-visible') : (e as PointerEvent).pointerType !== 'touch') scene.wait(true)
+    }
+    const onLeave = () => scene.wait(false)
+    if (matchMedia('(hover: none)').matches) scene.askOnce()
+
     hero.addEventListener('pointermove', onPoint, { passive: true })
     el.addEventListener('pointerdown', onPoint)
-    button.addEventListener('click', onPress)
+    el.addEventListener('click', onClick)
+    button.addEventListener('pointerenter', onAsk)
+    button.addEventListener('pointerleave', onLeave)
+    button.addEventListener('focus', onAsk)
+    button.addEventListener('blur', onLeave)
 
     return () => {
       live = false
@@ -55,14 +87,20 @@ export default function Pond() {
       scene.stop()
       hero.removeEventListener('pointermove', onPoint)
       el.removeEventListener('pointerdown', onPoint)
-      button.removeEventListener('click', onPress)
+      el.removeEventListener('click', onClick)
+      button.removeEventListener('pointerenter', onAsk)
+      button.removeEventListener('pointerleave', onLeave)
+      button.removeEventListener('focus', onAsk)
+      button.removeEventListener('blur', onLeave)
     }
   }, [])
 
   return (
     <div ref={root} className="pond">
       <canvas ref={canvas} className="pond__canvas" aria-hidden="true" />
-      <button ref={duck} type="button" className="pond__duck" aria-label="Ducky the rubber duck. Press to quack." />
+      <button ref={duck} type="button" className="pond__duck" aria-label="Ducky the rubber duck. Press to feed it.">
+        <span ref={bubble} className="duck-says" aria-hidden="true" />
+      </button>
     </div>
   )
 }

@@ -271,7 +271,9 @@ export default function ProjectsScene({ shot }: { shot: (project: (typeof site.w
       cards.forEach((card, i) => {
         const t = (m - i * step) / SPAN
         const on = t > -0.05 && t < 1.05 && q > 0.98
-        card.style.visibility = on ? 'visible' : 'hidden'
+        // see-through rather than hidden, so Tab can still get to it
+        card.style.opacity = on ? '1' : '0'
+        card.style.pointerEvents = on ? 'auto' : 'none'
         if (!on) return
         // in front of the letters' biggest wobble (~90px), and shrunk by the
         // same amount the 1200px perspective enlarges it
@@ -281,7 +283,6 @@ export default function ProjectsScene({ shot }: { shot: (project: (typeof site.w
         const x = lerp(-L.w / 2 - w * 0.6, L.w / 2 + w * 0.6, t)
         const y = lanes[i % 2] * L.h
         card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${((0.5 - t) * 10).toFixed(1)}deg) scale(${shrink.toFixed(4)})`
-        card.style.pointerEvents = t > 0.05 && t < 0.95 ? 'auto' : 'none'
       })
     }
 
@@ -296,11 +297,16 @@ export default function ProjectsScene({ shot }: { shot: (project: (typeof site.w
     })
     render(pin.progress)
 
-    // Tabbing to a card scrolls to the moment it's mid-screen
+    // Tabbing to a card scrolls to the moment it's mid-screen. Only from the
+    // keyboard: a mouse press focuses the link too, and scrolling then would
+    // whip the card out from under the pointer before the click lands.
     const focus = cards.map((card, i) => {
-      const go = () => {
+      const go = (e: FocusEvent) => {
+        if (!(e.target as Element).matches(':focus-visible')) return
         const p = inEnd + (outStart - inEnd) * (i * step + SPAN / 2)
         scrollToY(pin.start + (pin.end - pin.start) * p)
+        // the browser may have nudged the clipped stage to show the card
+        for (let box = card.parentElement; box && box !== el; box = box.parentElement) box.scrollTo(0, 0)
       }
       card.addEventListener('focusin', go)
       return () => card.removeEventListener('focusin', go)

@@ -93,7 +93,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" v
 
   <g font-family="General Sans">
     <text x="${margin - 5}" y="484" font-weight="600" font-size="104" letter-spacing="-3.6" fill="${FG}">Rohan Reddy Bandi</text>
-    <text x="${margin}" y="560" font-weight="500" font-size="32" fill="${MUTED}">CS @ Purdue. Building things people actually use.</text>
+    <text x="${margin}" y="560" font-weight="500" font-size="32" fill="${MUTED}">CS @ Purdue. Building cool stuff.</text>
   </g>
 </svg>`
 

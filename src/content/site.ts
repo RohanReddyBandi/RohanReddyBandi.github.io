@@ -6,7 +6,7 @@ export const site = {
   name: { first: 'Rohan Reddy', last: 'Bandi' },
   initials: 'RRB',
   // The hero subheadline, two lines
-  tagline: { lead: 'CS @ Purdue.', rest: 'Building things people actually use.' },
+  tagline: { lead: 'CS @ Purdue.', rest: 'Building cool stuff.' },
   // Top bar clock. [CONFIRM: West Lafayette, or somewhere else?]
   clock: { city: 'West Lafayette', timeZone: 'America/Indiana/Indianapolis' },
   email: 'bandi8@purdue.edu',

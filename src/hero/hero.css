@@ -147,6 +147,20 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Press the water to drop bread in it */
+.pond__canvas.is-water {
+  cursor: pointer;
+}
+
+/* over its head, whichever way it's facing */
+.pond__duck .duck-says {
+  left: 40%;
+}
+
+.pond__duck[data-facing="right"] .duck-says {
+  left: 60%;
+}
+
 /* ------------------------------------------------------------------ */
 /* Scroll cue                                                          */
 /* ------------------------------------------------------------------ */

@@ -199,3 +199,75 @@
   opacity: 1;
   scale: 1;
 }
+
+/* ------------------------------------------------------------------ */
+/* What the ducks say, in a little pixel speech bubble over the head   */
+/* ------------------------------------------------------------------ */
+
+.duck-says {
+  --shift: 0px;
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 40%;
+  padding: 3px 7px;
+  background: var(--fg);
+  /* notched corners, like the duck's pixels */
+  box-shadow:
+    0 -2px var(--fg),
+    0 2px var(--fg),
+    -2px 0 var(--fg),
+    2px 0 var(--fg);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  translate: calc(-50% + var(--shift)) 5px;
+  pointer-events: none;
+  transition:
+    opacity 0.18s,
+    translate 0.3s var(--ease-out);
+}
+
+/* the tail, pointing down at it */
+.duck-says::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 2px);
+  left: calc(50% - var(--shift) - 3px);
+  width: 6px;
+  height: 4px;
+  background: linear-gradient(var(--fg) 2px, transparent 2px), linear-gradient(var(--fg), var(--fg)) center / 2px 100% no-repeat;
+}
+
+.duck-says.is-shown {
+  opacity: 1;
+  translate: calc(-50% + var(--shift)) 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* The duck that walks across the bottom (WalkingDuck.tsx)             */
+/* ------------------------------------------------------------------ */
+
+.walking-duck {
+  position: fixed;
+  bottom: clamp(0.25rem, 1.5svh, 1rem);
+  left: 0;
+  z-index: 70;
+  padding: 6px;
+}
+
+.walking-duck__bird {
+  display: block;
+  width: clamp(57px, 4vw, 76px);
+  transform-origin: 50% 90%;
+}
+
+.walking-duck__bird img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}

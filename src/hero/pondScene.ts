@@ -11,7 +11,9 @@ import { drawReeds, drift, HULL, level, pondShape, RAMP, type PondShape } from '
 //    a thin bright line along the far shore where it catches the sky, then
 //    darker toward you until the near shore is lost in the night.
 //  - Moving the mouse over it, or touching it, makes ripples, and the duck
-//    ambles over. Pressing the duck makes it hop.
+//    ambles over. Hover the duck and it asks for food.
+//  - Pressing the duck, or the water, drops a bit of bread. It hurries over,
+//    ducks its head, chews, and burps when it's done.
 //
 // With reduced motion it's a still picture.
 
@@ -23,6 +25,12 @@ const FRAME = 1 / 30 // draw at 30fps: it's slow water
 const WAVE_X = 0.2 // wave speed², per step
 const WAVE_Y = 0.045
 const KEEP = 0.985
+
+const BEAK = 16 // cells from its middle to where it picks bread up
+const DIP = 0.36 // seconds: head down and back up
+const CHEW = 1.05 // from the start of the dip to the end of the chewing
+const MAX_BREAD = 6
+const MEAL = 3 // it burps after this many, even if there's more
 
 // The eye in the sprite: rows and the columns of white in each. The pupil
 // is a 3×3 blob (one corner off) normally at column 14, row 9.
@@ -39,6 +47,29 @@ const PUPIL: [number, number][] = [
 const INK = [0x17, 0x17, 0x1a]
 const WHITE = [255, 255, 255]
 const LID = [0xf2, 0xd9, 0x1c]
+
+// Its beak, open 1 or 2 rows: [x, y, width, color] over the sprite
+const MOUTH = '#5e1b12'
+const JAW = '#a74716'
+const LINE = '#17171a'
+const OPEN: [number, number, number, string][][] = [
+  [],
+  [[5, 15, 4, MOUTH], [4, 16, 1, LINE], [5, 16, 4, JAW], [5, 17, 5, LINE]],
+  [[5, 15, 4, MOUTH], [4, 16, 1, LINE], [5, 16, 4, MOUTH], [4, 17, 1, LINE], [5, 17, 4, JAW], [9, 17, 1, LINE], [5, 18, 4, LINE]],
+]
+
+const PUFF = '#b9f2f5'
+const CRUST = '#b0702f'
+const BREAD = '#f0cd92'
+
+/** A bit of bread, and where the duck sits to eat it */
+type Crumb = { x: number; y: number; z: number; vz: number; spotX: number; spotY: number; side: number }
+
+const FEED_ME = 'Feed me!'
+const BURP = '*burp*'
+
+/** What the scene tells the page */
+type Voice = { say: (text: string) => void; burp: (seconds: number) => void }
 
 type Sprites = { look: Map<string, HTMLCanvasElement>; blink: HTMLCanvasElement }
 
@@ -108,7 +139,19 @@ export class PondScene {
   }
   private pointer = { x: 0, y: 0, at: -Infinity }
 
-  constructor(canvas: HTMLCanvasElement, hit: HTMLElement, still: boolean) {
+  private crumbs: Crumb[] = []
+  private bite: Crumb | null = null // the one it's after
+  private eating = -1 // seconds into a mouthful, or -1
+  private eaten = 0 // since the last burp
+  private burpFrom = -Infinity
+  private burpFor = 0
+  private waiting = false // being hovered: it stays put and asks
+  private askFrom = Infinity
+  private said = ''
+  private voice: Voice
+
+  constructor(canvas: HTMLCanvasElement, hit: HTMLElement, still: boolean, voice: Voice) {
+    this.voice = voice
     this.canvas = canvas
     this.ctx = canvas.getContext('2d')!
     this.hit = hit
@@ -143,6 +186,9 @@ export class PondScene {
     d.y = pond.cy + 1
     d.goalX = d.x
     d.goalY = d.y
+    this.crumbs = []
+    this.bite = null
+    this.eating = -1
     this.hit.style.width = `${W * P}px`
     this.hit.style.height = `${(HULL + 4) * P}px`
     this.draw()
@@ -159,34 +205,59 @@ export class PondScene {
     gsap.ticker.remove(this.tick)
   }
 
-  /** The pointer moved, in CSS px from the pond's corner (it may be outside) */
+  /** The pointer moved, in CSS px from the pond's corner (it may be outside).
+   *  Returns whether it's on the water. */
   pointerAt(px: number, py: number, touch = false) {
-    if (this.still || !this.pond) return
+    if (this.still || !this.pond) return false
     const x = px / this.P
     const y = py / this.P
     const p = this.pointer
     const moved = this.t - p.at < 0.2 ? Math.hypot(x - p.x, y - p.y) : 0
     Object.assign(p, { x, y, at: this.t })
-    if (!this.pond.inside(x, y)) return
+    if (!this.pond.inside(x, y)) return false
     this.poke(x, y, touch ? 1.6 : Math.min(0.5, moved * 0.05))
     // it comes to see, and stops a little short
     const d = this.duck
     const side = x < d.x ? 1 : -1
     if (Math.abs(x - d.x) > 24) this.send(x + side * 20, y + 2)
+    return true
   }
 
-  /** Pressed: a small hop, and rings where it lands */
-  hop() {
-    if (this.still || this.duck.hop > 0) return
-    this.duck.vhop = 34
-    this.duck.hop = 0.01
+  /** Pressed: a small hop, and bread lands in front of it */
+  press() {
+    if (this.still) {
+      setTimeout(() => this.burp(), 500) // after the quack
+      return
+    }
+    const d = this.duck
+    if (d.hop === 0) {
+      d.vhop = 34
+      d.hop = 0.01
+    }
+    this.drop(d.x + d.facing * rand(BEAK + 4, BEAK + 12), d.y + rand(-1, 2))
+  }
+
+  /** The water was pressed, in CSS px from the pond's corner */
+  feed(px: number, py: number) {
+    if (this.still || !this.pond?.inside(px / this.P, py / this.P)) return
+    this.drop(px / this.P, py / this.P)
+  }
+
+  /** Hovered (or not): it stays put and asks to be fed */
+  wait(on: boolean) {
+    this.waiting = on
+    if (this.still) this.say(on ? FEED_ME : '')
+  }
+
+  /** Ask by itself, once, a moment after it's first on screen */
+  askOnce() {
+    this.askFrom = this.t + 3
   }
 
   // ---------------------------------------------------------------- physics
 
-  private send(x: number, y: number) {
-    const d = this.duck
-    // keep its whole body on the water
+  /** The nearest place to (x, y) where its whole body is on the water */
+  private afloat(x: number, y: number) {
     const { cx, cy, rx, ry } = this.pond!
     const lx = rx - 24
     const ly = ry * 0.62
@@ -197,9 +268,88 @@ export class PondScene {
       u /= r
       v /= r
     }
-    d.goalX = cx + u * lx
-    d.goalY = cy + 3 + v * ly
+    return { x: cx + u * lx, y: cy + 3 + v * ly }
+  }
+
+  private send(x: number, y: number) {
+    const d = this.duck
+    const to = this.afloat(x, y)
+    d.goalX = to.x
+    d.goalY = to.y
     d.restFor = rand(3, 7)
+  }
+
+  /** Drop bread near (x, y), nudged to somewhere the duck can reach */
+  private drop(x: number, y: number) {
+    if (this.crumbs.length >= MAX_BREAD) return
+    const d = this.duck
+    // it can eat from either side: whichever's nearer, and least of a nudge
+    const [best] = [1, -1]
+      .map((side) => {
+        const spot = this.afloat(x + side * BEAK, y)
+        const nudge = Math.hypot(spot.x - side * BEAK - x, spot.y - y)
+        return { side, spot, cost: nudge * 4 + Math.abs(spot.x - d.x) }
+      })
+      .sort((a, b) => a.cost - b.cost)
+    const { side, spot } = best
+    this.crumbs.push({ x: spot.x - side * BEAK, y: spot.y, z: 22, vz: 0, spotX: spot.x, spotY: spot.y, side })
+    this.askFrom = Infinity
+  }
+
+  private dropBread(dt: number) {
+    for (const c of this.crumbs) {
+      if (c.z <= 0) continue
+      c.vz -= 150 * dt
+      c.z += c.vz * dt
+      if (c.z > 0) continue
+      c.z = 0
+      this.poke(c.x, c.y, 1.3)
+    }
+  }
+
+  private burp() {
+    if (this.still) {
+      this.voice.burp(0.5)
+      this.say(BURP)
+      setTimeout(() => this.say(this.waiting ? FEED_ME : ''), 1500)
+      return
+    }
+    this.burpFrom = this.t
+    this.burpFor = 0.3 + 0.13 * Math.max(1, this.eaten)
+    this.eaten = 0
+    this.voice.burp(this.burpFor)
+    const d = this.duck
+    this.poke(d.x - 9, d.y, 1.1)
+    this.poke(d.x + 9, d.y, 1.1)
+  }
+
+  private say(text: string) {
+    if (text === this.said) return
+    this.said = text
+    this.voice.say(text)
+  }
+
+  private speak() {
+    const { t, askFrom } = this
+    const hungry = !this.crumbs.length && this.eating < 0
+    const asking = this.waiting || (t > askFrom && t < askFrom + 4)
+    this.say(t < this.burpFrom + 1.5 ? BURP : asking && hungry ? FEED_ME : '')
+  }
+
+  /** One mouthful, from the head going down to the last chew */
+  private eat(dt: number) {
+    const before = this.eating
+    this.eating += dt
+    if (before < DIP / 2 && this.eating >= DIP / 2) {
+      this.crumbs = this.crumbs.filter((c) => c !== this.bite)
+      this.bite = null
+      this.eaten++
+      this.poke(this.duck.x + this.duck.facing * BEAK, this.duck.y, 0.8)
+    }
+    const more = this.crumbs.length > 0 && this.eaten < MEAL
+    if (this.eating < (more ? 0.6 : CHEW)) return
+    this.eating = -1
+    if (!more) this.burp()
   }
 
   private wander() {
@@ -227,11 +377,13 @@ export class PondScene {
       this.acc -= STEP
       this.t += STEP
       this.water()
+      this.dropBread(STEP)
       this.moveDuck(STEP)
     }
     if (this.sinceDraw < FRAME - 0.004) return
     this.sinceDraw = 0
     this.draw()
+    this.speak()
   }
 
   private water() {
@@ -255,22 +407,39 @@ export class PondScene {
 
   private moveDuck(dt: number) {
     const d = this.duck
-    const dx = d.goalX - d.x
-    const dy = d.goalY - d.y
+    const busy = this.eating >= 0 || this.t < this.burpFrom + this.burpFor
+    if (!busy && !this.bite) {
+      const near = (c: Crumb) => Math.hypot(c.spotX - d.x, c.spotY - d.y)
+      this.bite = this.crumbs.reduce<Crumb | null>((a, c) => (a && near(a) <= near(c) ? a : c), null)
+    }
+    const { bite } = this
+    const dx = (bite ? bite.spotX : d.goalX) - d.x
+    const dy = (bite ? bite.spotY : d.goalY) - d.y
     const far = Math.hypot(dx, dy * 2)
-    if (far > 2) {
-      const speed = Math.min(9, far * 0.8)
-      d.vx += ((dx / far) * speed - d.vx) * 1.6 * dt
-      d.vy += (((dy * 2) / far) * speed * 0.4 - d.vy) * 1.6 * dt
+    if (busy || (this.waiting && !bite)) {
+      d.vx *= Math.exp(-5 * dt)
+      d.vy *= Math.exp(-5 * dt)
+    } else if (far > 2) {
+      // unhurried, unless there's bread
+      const speed = bite ? Math.min(34, far * 2) : Math.min(9, far * 0.8)
+      const turn = (bite ? 5 : 1.6) * dt
+      d.vx += ((dx / far) * speed - d.vx) * turn
+      d.vy += (((dy * 2) / far) * speed * 0.4 - d.vy) * turn
     } else {
       d.vx *= Math.exp(-1.5 * dt)
       d.vy *= Math.exp(-1.5 * dt)
-      d.restFor -= dt
-      if (d.restFor <= 0) this.wander()
+      if (bite) {
+        d.facing = -bite.side
+        if (bite.z === 0 && d.hop === 0) this.eating = 0
+      } else {
+        d.restFor -= dt
+        if (d.restFor <= 0) this.wander()
+      }
     }
+    if (this.eating >= 0) this.eat(dt)
     d.x += d.vx * dt
     d.y += d.vy * dt
-    if (Math.abs(d.vx) > 1.4) d.facing = Math.sign(d.vx)
+    if (Math.abs(d.vx) > 1.4 && far > 2 && !busy) d.facing = Math.sign(d.vx)
 
     if (d.hop > 0) {
       d.vhop -= 150 * dt
@@ -283,7 +452,7 @@ export class PondScene {
     } else {
       // a wake off its tail as it goes
       const v = Math.abs(d.vx)
-      if (v > 1) this.poke(d.x - d.facing * 14, d.y, v * 0.0045)
+      if (v > 1) this.poke(d.x - d.facing * 14, d.y, Math.min(v, 16) * 0.0045)
     }
 
     d.blinking = Math.max(0, d.blinking - dt)
@@ -296,14 +465,15 @@ export class PondScene {
 
   // ---------------------------------------------------------------- drawing
 
-  /** Which way it's looking: at the pointer for a while, else ahead */
+  /** Which way it's looking: at its food, the pointer for a while, or ahead */
   private gaze() {
     const d = this.duck
-    if (d.blinking > 0) return this.sprites!.blink
+    if (d.blinking > 0 || this.t < this.burpFrom + this.burpFor) return this.sprites!.blink
     let dx = -1
     let dy = 0
-    const p = this.pointer
-    if (this.t - p.at < 4) {
+    const { bite } = this
+    const p = bite ? { x: bite.x, y: bite.y - bite.z } : this.pointer
+    if (bite || this.t - this.pointer.at < 4) {
       const lx = (p.x - d.x) * -d.facing // the sprite faces left
       const ly = p.y - (d.y - 14)
       const len = Math.hypot(lx, ly)
@@ -349,8 +519,24 @@ export class PondScene {
       },
     )
     ctx.globalAlpha = 1
+    // whatever's farther back goes first
+    const line = this.duck.y
+    for (const c of this.crumbs) if (c.y < line && c !== this.bite) this.drawBread(c)
     if (this.sprites) this.drawDuck()
+    for (const c of this.crumbs) if (c.y >= line || c === this.bite) this.drawBread(c)
     this.place()
+  }
+
+  private drawBread(c: Crumb) {
+    const { ctx } = this
+    const x = Math.round(c.x) - 2
+    // afloat, its bottom row is under and it rides the ripples
+    const y = Math.round(c.y - c.z) - (c.z > 0 ? 3 : 2 + Math.round(Math.sin(this.t * 2.1 + c.x) * 0.6))
+    ctx.fillStyle = CRUST
+    ctx.fillRect(x + 1, y, 3, 1)
+    ctx.fillRect(x, y + 1, 5, c.z > 0 ? 3 : 2)
+    ctx.fillStyle = BREAD
+    ctx.fillRect(x + 1, y + 1, 3, c.z > 0 ? 2 : 1)
   }
 
   private drawDuck() {
@@ -359,10 +545,16 @@ export class PondScene {
     const sprite = this.gaze()
     const x = Math.round(d.x)
     const line = Math.round(d.y)
-    const bob = still ? 0 : Math.round(Math.sin(t * 1.7) * 0.6)
+    const { eating } = this
+    const burping = t - this.burpFrom < this.burpFor
+    // head down for the bread, then little nods as it chews
+    const dip = eating < 0 ? 0 : eating < DIP ? Math.round(Math.sin((eating / DIP) * Math.PI) * 5) : 0
+    const chewing = eating > DIP && Math.sin(eating * 26) > 0
+    const open = burping ? 2 : chewing || (eating >= 0 && eating < DIP / 2) ? 1 : 0
+    const bob = still ? 0 : Math.round(Math.sin(t * 1.7) * 0.6) - dip + (burping ? 1 : 0)
     const up = Math.round(d.hop)
     ctx.save()
-    ctx.translate(x, 0)
+    ctx.translate(x + (burping ? Math.round(Math.sin(t * 70)) : 0), 0)
     ctx.scale(-d.facing, 1)
     // upside down in the water, wobbling and fading with depth
     for (let r = 0; r < 9; r++) {
@@ -373,12 +565,31 @@ export class PondScene {
     ctx.globalAlpha = 1
     const shown = Math.min(H, HULL + bob + (up ? 4 : 0) + 1)
     ctx.drawImage(sprite, 0, 0, W, shown, -W / 2, line - HULL - bob - up, W, shown)
+    for (const [mx, my, w, color] of OPEN[open]) {
+      if (my >= shown) continue
+      ctx.fillStyle = color
+      ctx.fillRect(mx - W / 2, line - HULL - bob - up + my, w, 1)
+    }
+    // a little puff
+    const puff = (t - this.burpFrom) / 0.9
+    if (puff < 1) {
+      ctx.fillStyle = PUFF
+      ctx.globalAlpha = 0.8 * (1 - puff)
+      const px = -W / 2 + 1 - Math.round(puff * 9)
+      const py = line - HULL + 14 - Math.round(puff * 7)
+      ctx.fillRect(px, py, 2, 2)
+      ctx.fillRect(px - 3, py - 3, 1, 1)
+      ctx.fillRect(px + 2, py - 4, 1, 1)
+    }
     ctx.restore()
   }
 
   /** Keep the (invisible) button over the duck. Only when it's moved a cell. */
   private place() {
     const d = this.duck
+    // its head (and so its speech bubble) is on the side it faces
+    const facing = d.facing < 0 ? 'left' : 'right'
+    if (this.hit.dataset.facing !== facing) this.hit.dataset.facing = facing
     const at = `translate(${(Math.round(d.x) - W / 2) * this.P}px, ${(Math.round(d.y) - HULL) * this.P}px)`
     if (at === this.placed) return
     this.placed = at
