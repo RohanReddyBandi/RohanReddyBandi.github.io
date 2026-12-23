@@ -62,7 +62,7 @@ export const site = {
       line: 'You’re looking at it.',
       detail:
         'A duck in a little pixel pond, and a wall of letters you zoom into to see the projects. Built from scratch.',
-      tags: ['React', 'TypeScript', 'GSAP', 'WebGL', 'Canvas'],
+      tags: ['React', 'TypeScript', 'GSAP', 'Canvas', 'SVG filters'],
       year: '2026',
       href: 'https://github.com/RohanReddyBandi/RohanReddyBandi.github.io',
       linkLabel: 'Source on GitHub',
