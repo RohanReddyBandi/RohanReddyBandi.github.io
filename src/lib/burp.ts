@@ -22,7 +22,7 @@ export type BurpTuning = {
   wetness: number
 }
 
-export const BURP: Readonly<BurpTuning> = { duration: 0.9, pitch: 95, flutter: 27, wetness: 0.35 }
+export const BURP: Readonly<BurpTuning> = { duration: 0.55, pitch: 95, flutter: 27, wetness: 0.35 }
 
 /** What the duck burps with. The tuner (?burp in the URL) changes it live. */
 export const tuning: BurpTuning = { ...BURP }

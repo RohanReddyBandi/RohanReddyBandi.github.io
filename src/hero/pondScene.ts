@@ -10,7 +10,7 @@ import { drawReeds, drift, HULL, level, pondShape, RAMP, type PondShape } from '
 //    sideways, which is what makes the rings look like they lie flat.
 //  - Its color comes from a short ramp, near-black to ultramarine to aqua:
 //    a thin bright line along the far shore where it catches the sky, then
-//    darker toward you until the near shore is lost in the night.
+//    deeper blue toward you, with a fainter line along the near shore.
 //  - Moving the mouse over it, or touching it, makes ripples, and the duck
 //    ambles over. Hover the duck and it asks for food.
 //  - Pressing the duck, or the water, drops a bit of bread. It hurries over,
@@ -169,7 +169,7 @@ export class PondScene {
   /** Size to a box `width` CSS px wide; the height follows */
   layout(width: number) {
     if (!width) return
-    const P = width > 460 ? 3 : 2
+    const P = width > 640 ? 4 : width > 400 ? 3 : 2
     const cols = Math.floor(width / P)
     if (cols === this.pond?.cols && P === this.P) return
     const d = this.duck

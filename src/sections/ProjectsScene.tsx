@@ -88,7 +88,7 @@ function computeLayout(el: HTMLElement): Layout {
     pillH,
     slot,
     zoomMax: 1.25 * Math.max(w / pillW, h / pillH),
-    cardW: wide ? Math.min(w * 0.32, 470) : w * 0.72,
+    cardW: wide ? Math.min(w * 0.368, 540, h * 0.8) : w * 0.828,
     wide,
   }
 }
@@ -118,7 +118,7 @@ function maskPaths({ w, h, pillW, pillH }: Layout) {
 function Card({ project, index, n, children }: { project: (typeof site.work)[number]; index: number; n: number; children: ReactNode }) {
   return (
     <li className={`pj-card ${project.self ? 'is-self' : ''}`}>
-      <a className="pj-card__link" href={project.href} target="_blank" rel="noopener" data-cursor="open">
+      <a className="pj-card__link" href={project.href} target="_blank" rel="noopener">
         <span className="pj-card__tag label" aria-hidden="true">
           Click me ↗
         </span>

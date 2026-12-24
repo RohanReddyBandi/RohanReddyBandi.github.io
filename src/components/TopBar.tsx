@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { site } from '../content/site'
 import { onScroll, reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
-import Clock from './Clock'
 import MobileMenu from './MobileMenu'
 import RollLink from './RollLink'
 
@@ -124,8 +123,6 @@ export default function TopBar() {
               {site.initials}
             </a>
           </div>
-
-          <Clock className="topbar__item col-span-2 justify-self-center md:col-span-4 md:col-start-3 md:justify-self-start" />
 
           <nav aria-label="Primary" className="hidden justify-self-end md:col-span-6 md:col-start-7 md:block">
             <ul ref={navList} className="relative flex items-center gap-6 lg:gap-8">

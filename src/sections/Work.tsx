@@ -33,7 +33,7 @@ function Shot({ project }: { project: Project }) {
         className="shot__img"
         src={small}
         srcSet={`${small} 800w, ${large} 1600w`}
-        sizes="(min-width: 64rem) 28rem, (min-width: 48rem) 42vw, 100vw"
+        sizes="(min-width: 64rem) 36rem, (min-width: 48rem) 42vw, 100vw"
         width={1600}
         height={1000}
         alt=""
@@ -46,7 +46,7 @@ function Shot({ project }: { project: Project }) {
 
 function Row({ project, index }: { project: Project; index: number }) {
   return (
-    <li className="work-row" data-index={index} data-cursor="open">
+    <li className="work-row" data-index={index}>
       <div className="work-row__media" aria-hidden="true">
         <Shot project={project} />
       </div>

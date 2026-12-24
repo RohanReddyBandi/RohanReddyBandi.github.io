@@ -109,7 +109,7 @@
   right: var(--gutter);
   /* just above the name */
   bottom: calc(clamp(1.25rem, 4.5svh, 3rem) + 16.5rem);
-  width: clamp(13.5rem, 62vw, 18rem);
+  width: clamp(16rem, 80vw, 24rem);
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
@@ -118,16 +118,16 @@
 @media (width >= 48rem) {
   .pond {
     bottom: calc(clamp(1.25rem, 4.5svh, 3rem) + 13rem);
-    width: 20rem;
+    width: 27rem;
   }
 }
 
 /* Beside the name, sharing its line, once the two fit */
 @media (width >= 64rem) {
   .pond {
-    right: clamp(2.5rem, 6vw, 8rem);
+    right: clamp(1.75rem, 4vw, 6rem);
     bottom: calc(clamp(1.25rem, 4.5svh, 3rem) + 5.75rem);
-    width: clamp(16.5rem, 26vw, 30rem);
+    width: clamp(20rem, 42vw - 6.5rem, 46rem);
   }
 }
 

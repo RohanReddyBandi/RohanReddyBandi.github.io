@@ -1,5 +1,4 @@
 import { lazy, Suspense } from 'react'
-import Cursor from './components/Cursor'
 import Intro from './components/Intro'
 import TopBar from './components/TopBar'
 import WalkingDuck from './components/WalkingDuck'
@@ -25,7 +24,6 @@ export default function App() {
 
       <WalkingDuck />
       <Intro />
-      <Cursor />
       {BurpTuner && (
         <Suspense>
           <BurpTuner />

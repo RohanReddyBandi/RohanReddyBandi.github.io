@@ -45,7 +45,7 @@ export function pondShape(cols: number) {
 
   const wet = new Uint8Array(cols * rows) // 1 inside the pond
   const rest = new Float32Array(cols * rows) // each cell's shade when it's calm
-  const rim = new Float32Array(cols * rows) // 0–1, how brightly the far shore catches the sky
+  const rim = new Float32Array(cols * rows) // 0–1, how brightly the shore catches the sky
   for (let y = 0; y < rows; y++)
     for (let x = 0; x < cols; x++) {
       if (!inside(x, y)) continue
@@ -53,11 +53,12 @@ export function pondShape(cols: number) {
       wet[i] = 1
       const v = (y - (cy - ry)) / (ry * 2) // 0 far shore, 1 near
       const u = Math.abs(x - cx) / rx
-      // lost in the dark toward the near shore
-      const edge = Math.hypot(u, (y - cy) / ry)
-      const dim = 1 - clamp((edge - 0.45) / 0.5, 0, 1) * clamp((v - 0.35) / 0.2, 0, 1)
-      rest[i] = (3.1 * (1 - v) ** 1.7 + 0.5) * (1 - 0.55 * u ** 3) * dim
-      if (!inside(x, y - 1) && v < 0.5) rim[i] = clamp(1.2 - u * 1.3, 0, 1)
+      // deepest toward you, but always bluer than the page
+      rest[i] = (1.9 * (1 - v) ** 1.5 + 2) * (1 - 0.14 * u ** 3)
+      // both shores catch the light, so the whole pond has an edge: the far
+      // one brightly, the near one just enough to see
+      if (!inside(x, y - 1) && v < 0.5) rim[i] = clamp(1.5 - u * 1.1, 0.35, 1)
+      else if (!inside(x, y + 1) && v >= 0.5) rim[i] = 0.42 - u * 0.12
     }
   return { cols, rows, cx, cy, rx, ry, inside, wet, rest, rim }
 }
@@ -75,8 +76,8 @@ export const REEDS: [number, number, number, boolean][] = [
   [0.8, 34, 2, true],
   [0.845, 17, 6, false],
 ]
-export const REED = '#1f3189'
-export const CATTAIL = '#3f62d8'
+export const REED = '#3450c4'
+export const CATTAIL = '#7ea6f2'
 
 /** Paints the reeds with whatever draws a 1-cell-high strip */
 export function drawReeds(
