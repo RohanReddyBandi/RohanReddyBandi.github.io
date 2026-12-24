@@ -4,7 +4,7 @@ import { burp, loadBurp } from '../lib/burp'
 import { quack, wakeAudio } from '../lib/duckSounds'
 import { reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
-import { addTreat, treatsFed } from '../lib/treats'
+import { addTreat, watchTreats } from '../lib/treats'
 import { PondScene } from './pondScene'
 import TreatCounter from './TreatCounter'
 
@@ -12,7 +12,7 @@ import TreatCounter from './TreatCounter'
 // pondScene.ts). This part wires it to the page: size, pointer, sounds, the
 // duck's words, and a button over it so it can be tabbed to and
 // pressed. Pressing the duck, or the water, drops it some bread. Under it is
-// a count of the treats everyone's fed it.
+// a live count of the treats everyone's fed it.
 
 export default function Pond() {
   const root = useRef<HTMLDivElement>(null)
@@ -26,10 +26,9 @@ export default function Pond() {
     const water = canvas.current!
     const button = duck.current!
     const says = words.current!
-    // answers can come back out of order, but the count only goes up
-    const count = (total: number | null) => {
-      if (total !== null) setTreats((n) => Math.max(n ?? 0, total))
-    }
+    // news can arrive out of order, but the count only goes up
+    const count = (total: number) => setTreats((n) => Math.max(n ?? 0, total))
+    const treatCount = watchTreats(count)
     const scene = new PondScene(water, button, reducedMotion.matches, {
       say: (text) => {
         if (text) says.textContent = text // keep the old words while it fades
@@ -38,7 +37,7 @@ export default function Pond() {
       burp,
       ate: () => {
         setTreats((n) => (n === null ? n : n + 1)) // don't wait to hear back
-        addTreat().then(count)
+        addTreat(count)
       },
     })
 
@@ -54,12 +53,15 @@ export default function Pond() {
 
     // only run while it's on screen, and not behind the intro
     let live = true
-    const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? scene.start() : scene.stop()))
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) scene.start()
+      else scene.stop()
+      treatCount.listen(entry.isIntersecting)
+    })
     pageReady.then(() => {
       if (!live) return
       seen.observe(el)
       loadBurp()
-      treatsFed().then(count)
     })
 
     // it watches the pointer anywhere over the hero
@@ -103,6 +105,7 @@ export default function Pond() {
       size.disconnect()
       seen.disconnect()
       scene.stop()
+      treatCount.stop()
       hero.removeEventListener('pointermove', onPoint)
       el.removeEventListener('pointerdown', onPoint)
       el.removeEventListener('click', onClick)
