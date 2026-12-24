@@ -178,7 +178,7 @@
 
 .treats__info {
   /* easy to hit, without taking up the room */
-  margin: -0.5rem -0.5rem -0.5rem 0;
+  margin: -0.5rem -0.5rem -0.5rem -0.125rem;
   padding: 0.5rem;
   border-radius: 50%;
   touch-action: manipulation;
@@ -192,7 +192,7 @@
 
 .treats__info svg {
   display: block;
-  width: 0.875rem;
+  width: 0.625rem;
   fill: none;
   stroke: currentcolor;
   stroke-linecap: round;

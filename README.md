@@ -43,7 +43,7 @@ Still to fill in: see [CHECKLIST.md](CHECKLIST.md).
 | `src/sections/` | One file per page section |
 | `src/hero/Pond.tsx`, `pondScene.ts`, `pondShape.ts`, `pondBank.ts` | The little duck pond beside the name: the scene, the water, and the bank with what grows on it. Hover the duck, then press it or the water to feed it. The treat count under it is everyone's, kept by a free counter service, [Abacus](https://github.com/JasonLovesDoggo/abacus) (`src/lib/treats.ts`). It hides if that can't be reached, and `npm run dev` uses a separate test count |
 | `src/lib/burp.ts`, `src/assets/burp.mp3` | The duck's burp. To change it, swap the file |
-| `src/components/WalkingDuck.tsx` | Easter egg: a duck crosses the bottom of the page now and then, as the Duck Days Santa in December. Click it for breadcrumbs. Add `?duck` to the URL to see it right away |
+| `src/components/WalkingDuck.tsx` | Easter egg: on about one visit in four, a duck crosses the bottom of the page, as the Duck Days Santa in December. Click it for breadcrumbs. Add `?duck` to the URL to see it right away |
 | `404.html`, `src/not-found.tsx` | The "Page not found." page GitHub Pages serves for missing URLs |
 | `src/assets/work/` | Project screenshots: `<name>-1600.webp` and `<name>-800.webp`, 16:10 |
 | `public/resume.pdf` | Your resume. Resume links only appear once this file exists. |

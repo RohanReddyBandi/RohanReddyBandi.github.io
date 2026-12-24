@@ -7,13 +7,12 @@ import { quack } from '../lib/duckSounds'
 import { reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
 
-// Easter egg: Ducky waddles along the bottom edge now and then. Click it and
-// it quacks, bursts into breadcrumbs, and hurries off. In December it's the
+// Easter egg: once in a while, Ducky waddles along the bottom edge. Click it
+// and it quacks, bursts into breadcrumbs, and hurries off. In December it's the
 // Santa duck from Duck Days. ?duck in the URL summons it at once.
 
-const FIRST = [18000, 40000] // ms after the page is ready
-const AGAIN = [60000, 120000]
-const MAX_VISITS = 3
+const CHANCE = 0.25 // of it coming at all, each time the page is opened
+const WHEN = [20000, 60000] // ms after the page is ready
 const CROSSING_S = 11
 const DASH = 2.6 // times faster, once clicked
 const EDGE = 10 // px its words keep from the sides of the screen
@@ -32,29 +31,23 @@ export default function WalkingDuck() {
   const [said, setSaid] = useState(false)
   const [duck] = useState(() => (new Date().getMonth() === 11 ? santa : plain))
 
-  // Schedule visits
+  // Decide whether it's coming, and when. It only comes once.
   useEffect(() => {
     if (reducedMotion.matches) return
     let live = true
     let timer = 0
-    let visits = 0
     const summon = new URLSearchParams(location.search).has('duck')
+    if (!summon && Math.random() >= CHANCE) return
     const next = (wait: number) => {
       timer = window.setTimeout(() => {
         if (document.hidden) return next(5000) // wait until someone's looking
-        visits++
         setWalking(true)
       }, wait)
     }
-    pageReady.then(() => live && next(summon ? 1500 : between(FIRST)))
-    const onDone = () => {
-      if (visits < MAX_VISITS) next(between(AGAIN))
-    }
-    window.addEventListener('duck:gone', onDone)
+    pageReady.then(() => live && next(summon ? 1500 : between(WHEN)))
     return () => {
       live = false
       clearTimeout(timer)
-      window.removeEventListener('duck:gone', onDone)
     }
   }, [])
 
@@ -77,7 +70,6 @@ export default function WalkingDuck() {
           onComplete: () => {
             setWalking(false)
             setSaid(false)
-            window.dispatchEvent(new Event('duck:gone'))
           },
         },
       )
