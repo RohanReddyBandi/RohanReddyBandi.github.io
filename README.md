@@ -42,7 +42,7 @@ Still to fill in: see [CHECKLIST.md](CHECKLIST.md).
 | `src/content/site.ts` | All copy and links. Anything in `[BRACKETS]` is a placeholder. |
 | `src/sections/` | One file per page section |
 | `src/hero/Pond.tsx`, `pondScene.ts`, `pondShape.ts` | The little duck pond beside the name. Hover the duck, then press it or the water to feed it. The treat count under it is each visitor's own, saved in their browser (`src/lib/treats.ts`) |
-| `src/lib/burp.ts`, `src/components/BurpTuner.tsx` | The duck's burp. Add `?burp` to the URL for sliders to tune it by ear; the defaults are `BURP` |
+| `src/lib/burp.ts`, `src/assets/burp.mp3` | The duck's burp. To change it, swap the file |
 | `src/components/WalkingDuck.tsx` | Easter egg: a duck crosses the bottom of the page now and then, as the Duck Days Santa in December. Click it for breadcrumbs. Add `?duck` to the URL to see it right away |
 | `404.html`, `src/not-found.tsx` | The "Page not found." page GitHub Pages serves for missing URLs |
 | `src/assets/work/` | Project screenshots: `<name>-1600.webp` and `<name>-800.webp`, 16:10 |

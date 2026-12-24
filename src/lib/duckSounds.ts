@@ -1,5 +1,5 @@
-// The duck's quack, synthesized so there's no audio file (its burp is in
-// burp.ts). They only ever follow a click, so the site makes no sound unless
+// The duck's quack, synthesized so there's no audio file (its burp is a
+// recording: burp.ts). They only ever follow a click, so the site makes no sound unless
 // someone asks for it.
 
 let audio: AudioContext | null = null

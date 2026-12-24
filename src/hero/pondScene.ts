@@ -71,7 +71,7 @@ const BURP = '*burp*'
 type Voice = {
   say: (text: string) => void
   /** Returns how long it'll go on, in seconds */
-  burp: (meal: number) => number
+  burp: () => number
   /** It swallowed a bit of bread */
   ate: () => void
 }
@@ -315,13 +315,13 @@ export class PondScene {
   private burp() {
     if (this.still) {
       this.voice.ate()
-      this.voice.burp(1)
+      this.voice.burp()
       this.say(BURP)
       setTimeout(() => this.say(this.waiting ? FEED_ME : ''), 1500)
       return
     }
     this.burpFrom = this.t
-    this.burpFor = this.voice.burp(Math.max(1, this.eaten))
+    this.burpFor = this.voice.burp()
     this.eaten = 0
     const d = this.duck
     this.poke(d.x - 9, d.y, 1.1)

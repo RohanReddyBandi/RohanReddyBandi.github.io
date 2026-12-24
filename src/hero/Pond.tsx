@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import duckUrl from '../assets/duck.svg'
-import { burp } from '../lib/burp'
+import { burp, loadBurp } from '../lib/burp'
 import { quack, wakeAudio } from '../lib/duckSounds'
 import { reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
@@ -47,7 +47,11 @@ export default function Pond() {
     // only run while it's on screen, and not behind the intro
     let live = true
     const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? scene.start() : scene.stop()))
-    pageReady.then(() => live && seen.observe(el))
+    pageReady.then(() => {
+      if (!live) return
+      seen.observe(el)
+      loadBurp()
+    })
 
     // it watches the pointer anywhere over the hero
     const hero = el.closest('section')!
