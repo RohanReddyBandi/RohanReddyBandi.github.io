@@ -1,26 +1,32 @@
-// How many treats this visitor has fed the duck. It's kept in their own
-// browser, so it's still there next time, and nobody else's is counted.
+// How many treats everyone has fed the duck, all together. The site has
+// nowhere to keep a number, so it's kept by Abacus, a free counter service
+// (https://github.com/JasonLovesDoggo/abacus). It's only told "one more":
+// nothing about who. To start again from zero, change NAME.
 
-const KEY = 'treats-fed'
-let here = 0 // used on its own if storage is blocked
+const COUNTER = 'https://abacus.jasoncameron.dev'
+const NAME = 'duck-pond-q7x2m9'
+const url = (what: string) => `${COUNTER}/${what}/${NAME}/${import.meta.env.DEV ? 'test' : 'treats'}`
 
-export function treatsFed() {
+/** The total, or null if the counter can't be reached */
+async function ask(what: 'get' | 'hit') {
   try {
-    const saved = Number(localStorage.getItem(KEY))
-    if (Number.isSafeInteger(saved) && saved > here) here = saved
+    const answer = await fetch(url(what), {
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      keepalive: what === 'hit', // it still counts if they leave right away
+      signal: AbortSignal.timeout(8000),
+    })
+    if (what === 'get' && answer.status === 404) return 0 // nobody's fed it yet
+    if (!answer.ok) return null
+    const { value } = await answer.json()
+    return Number.isSafeInteger(value) ? (value as number) : null
   } catch {
-    // storage blocked: it counts from zero each visit
+    return null
   }
-  return here
 }
 
-/** One more. Returns the new total. */
-export function addTreat() {
-  here = treatsFed() + 1
-  try {
-    localStorage.setItem(KEY, String(here))
-  } catch {
-    // as above
-  }
-  return here
-}
+export const treatsFed = () => ask('get')
+
+/** One more */
+export const addTreat = () => ask('hit')

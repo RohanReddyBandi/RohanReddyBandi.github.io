@@ -41,7 +41,7 @@ Still to fill in: see [CHECKLIST.md](CHECKLIST.md).
 | --- | --- |
 | `src/content/site.ts` | All copy and links. Anything in `[BRACKETS]` is a placeholder. |
 | `src/sections/` | One file per page section |
-| `src/hero/Pond.tsx`, `pondScene.ts`, `pondShape.ts` | The little duck pond beside the name. Hover the duck, then press it or the water to feed it. The treat count under it is each visitor's own, saved in their browser (`src/lib/treats.ts`) |
+| `src/hero/Pond.tsx`, `pondScene.ts`, `pondShape.ts` | The little duck pond beside the name. Hover the duck, then press it or the water to feed it. The treat count under it is everyone's, kept by a free counter service, [Abacus](https://github.com/JasonLovesDoggo/abacus) (`src/lib/treats.ts`). It hides if that can't be reached, and `npm run dev` uses a separate test count |
 | `src/lib/burp.ts`, `src/assets/burp.mp3` | The duck's burp. To change it, swap the file |
 | `src/components/WalkingDuck.tsx` | Easter egg: a duck crosses the bottom of the page now and then, as the Duck Days Santa in December. Click it for breadcrumbs. Add `?duck` to the URL to see it right away |
 | `404.html`, `src/not-found.tsx` | The "Page not found." page GitHub Pages serves for missing URLs |

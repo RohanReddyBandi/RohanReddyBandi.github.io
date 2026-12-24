@@ -152,7 +152,7 @@
   cursor: pointer;
 }
 
-/* How many treats you've fed it, centered under the water */
+/* How many treats it's been fed, centered under the water */
 .pond__treats {
   position: absolute;
   top: calc(100% + 0.25rem);
@@ -165,6 +165,13 @@
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
+  animation: treats-in 0.8s;
+}
+
+@keyframes treats-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* The number is a new element each time, so this plays on every treat */
@@ -238,6 +245,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-cue__bead,
+  .pond__treats,
   .pond__count {
     animation: none;
   }

@@ -11,27 +11,34 @@ import { PondScene } from './pondScene'
 // pondScene.ts). This part wires it to the page: size, pointer, sounds, the
 // duck's words, and a button over it so it can be tabbed to and
 // pressed. Pressing the duck, or the water, drops it some bread. Under it is
-// a count of the treats you've fed it.
+// a count of the treats everyone's fed it.
 
 export default function Pond() {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const duck = useRef<HTMLButtonElement>(null)
   const words = useRef<HTMLSpanElement>(null)
-  const [treats, setTreats] = useState(treatsFed)
+  const [treats, setTreats] = useState<number | null>(null) // null: not known, so not shown
 
   useEffect(() => {
     const el = root.current!
     const water = canvas.current!
     const button = duck.current!
     const says = words.current!
+    // answers can come back out of order, but the count only goes up
+    const count = (total: number | null) => {
+      if (total !== null) setTreats((n) => Math.max(n ?? 0, total))
+    }
     const scene = new PondScene(water, button, reducedMotion.matches, {
       say: (text) => {
         if (text) says.textContent = text // keep the old words while it fades
         says.classList.toggle('is-shown', text !== '')
       },
       burp,
-      ate: () => setTreats(addTreat()),
+      ate: () => {
+        setTreats((n) => (n === null ? n : n + 1)) // don't wait to hear back
+        addTreat().then(count)
+      },
     })
 
     const img = new Image()
@@ -51,6 +58,7 @@ export default function Pond() {
       if (!live) return
       seen.observe(el)
       loadBurp()
+      treatsFed().then(count)
     })
 
     // it watches the pointer anywhere over the hero
@@ -110,12 +118,14 @@ export default function Pond() {
       <button ref={duck} type="button" className="pond__duck" aria-label="Ducky the rubber duck. Press to feed it.">
         <span ref={words} className="duck-says" aria-hidden="true" />
       </button>
-      <p className="pond__treats" role="status" aria-atomic="true">
-        Treats you’ve fed the duck:{' '}
-        <span key={treats} className="pond__count">
-          {treats.toLocaleString('en-US')}
-        </span>
-      </p>
+      {treats !== null && (
+        <p className="pond__treats">
+          Treats fed to the duck:{' '}
+          <span key={treats} className="pond__count">
+            {treats.toLocaleString('en-US')}
+          </span>
+        </p>
+      )}
     </div>
   )
 }
