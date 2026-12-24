@@ -1,6 +1,7 @@
 import gsap from 'gsap'
 import { BREAD, CRUST } from '../lib/palette'
-import { drawReeds, drift, HULL, level, pondShape, RAMP, type PondShape } from './pondShape'
+import { drawBank, drawNearBank, drawPads, drawReeds, type Strip } from './pondBank'
+import { drift, HULL, level, MOON, moonlight, pondShape, RAMP, type PondShape } from './pondShape'
 
 // A little pond at night, with Ducky (the Duck Days duck) paddling about in
 // it. Drawn one canvas pixel per cell and scaled up by CSS, so the water and
@@ -8,9 +9,10 @@ import { drawReeds, drift, HULL, level, pondShape, RAMP, type PondShape } from '
 //
 //  - The water is a 2D wave grid. Waves travel slower up and down than
 //    sideways, which is what makes the rings look like they lie flat.
-//  - Its color comes from a short ramp, near-black to ultramarine to aqua:
-//    a thin bright line along the far shore where it catches the sky, then
-//    deeper blue toward you, with a fainter line along the near shore.
+//  - Its color comes from a ramp, navy to ultramarine to aqua: lighter on the
+//    far side where it catches the sky, deeper toward you. The moon's in it
+//    too, and the waves bend it.
+//  - The bank and what grows on it (pondBank.ts) are painted once and reused.
 //  - Moving the mouse over it, or touching it, makes ripples, and the duck
 //    ambles over. Hover the duck and it asks for food.
 //  - Pressing the duck, or the water, drops a bit of bread. It hurries over,
@@ -81,6 +83,14 @@ type Sprites = { look: Map<string, HTMLCanvasElement>; blink: HTMLCanvasElement 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
 
+const stripOn =
+  (ctx: CanvasRenderingContext2D): Strip =>
+  (x, y, w, color, alpha = 1) => {
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = color
+    ctx.fillRect(x, y, w, 1)
+  }
+
 /** The sprite with its eye looking each way, and blinking */
 function makeSprites(img: CanvasImageSource): Sprites {
   const blank = () => {
@@ -121,6 +131,8 @@ export class PondScene {
   private now = new Float32Array(0)
   private was = new Float32Array(0)
   private frame: ImageData | null = null
+  private bank: HTMLCanvasElement | null = null // behind the water
+  private nearBank: HTMLCanvasElement | null = null // in front of it
 
   private t = 0
   private acc = 0
@@ -186,6 +198,15 @@ export class PondScene {
     this.canvas.style.width = `${cols * P}px`
     this.canvas.style.height = `${rows * P}px`
     this.frame = this.ctx.createImageData(cols, rows)
+    const once = (paint: (pond: PondShape, strip: Strip) => void) => {
+      const c = document.createElement('canvas')
+      c.width = cols
+      c.height = rows
+      paint(pond, stripOn(c.getContext('2d')!))
+      return c
+    }
+    this.bank = once(drawBank)
+    this.nearBank = once(drawNearBank)
 
     d.x = across * cols
     d.y = pond.cy + 1
@@ -494,42 +515,39 @@ export class PondScene {
   private draw() {
     const { ctx, now, frame, pond, t, still } = this
     if (!frame || !pond) return
-    const { cols, rows, wet, rest, rim } = pond
+    const { cols, rows, wet, rest, moon } = pond
     const out = frame.data
     for (let y = 0; y < rows; y++)
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x
         const o = i * 4
-        if (!wet[i]) {
-          out[o + 3] = 0
-          continue
-        }
+        if (!wet[i]) continue
         // the slope toward you is what catches the light
         const slope = (now[i + cols] ?? 0) - (now[i - cols] ?? 0)
-        const shade = rest[i] * (1 + drift(x, y, t) * 0.22) + slope * 7 + rim[i] * 4
-        const l = level(shade, x, y)
-        const c = RAMP[l]
+        const glow = Math.abs(x - moon.x) < moon.r * 3 && y >= moon.y - moon.r ? moonlight(pond, x, y, t, slope) : 0
+        const shade = rest[i] + drift(x, y, t) + slope * 11 + (glow === 1 ? 2.6 : 0)
+        const c = glow === 2 ? MOON : RAMP[level(shade, x, y)]
         out[o] = c[0]
         out[o + 1] = c[1]
         out[o + 2] = c[2]
-        out[o + 3] = l ? 255 : 0
+        out[o + 3] = 255
       }
     ctx.putImageData(frame, 0, 0)
-    drawReeds(
-      pond,
-      (n) => (still ? 0 : Math.sin(t * 0.8 + n * 1.9) * 1.1),
-      (x, y, w, color, alpha) => {
-        ctx.globalAlpha = alpha
-        ctx.fillStyle = color
-        ctx.fillRect(x, y, w, 1)
-      },
-    )
+    const strip = stripOn(ctx)
+    // the pads ride the water under them
+    const bob = (x: number, y: number) => clamp(-now[y * cols + x] * 1.2, -1, 1)
+    ctx.drawImage(this.bank!, 0, 0)
+    drawReeds(pond, (n) => (still ? 0 : Math.sin(t * 0.8 + n * 1.9) * 1.1), strip)
+    drawPads(pond, false, bob, strip)
     ctx.globalAlpha = 1
     // whatever's farther back goes first
     const line = this.duck.y
     for (const c of this.crumbs) if (c.y < line && c !== this.bite) this.drawBread(c)
     if (this.sprites) this.drawDuck()
     for (const c of this.crumbs) if (c.y >= line || c === this.bite) this.drawBread(c)
+    drawPads(pond, true, bob, strip)
+    ctx.globalAlpha = 1
+    ctx.drawImage(this.nearBank!, 0, 0)
     this.place()
   }
 

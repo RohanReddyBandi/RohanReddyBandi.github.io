@@ -6,6 +6,7 @@ import { reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
 import { addTreat, treatsFed } from '../lib/treats'
 import { PondScene } from './pondScene'
+import TreatCounter from './TreatCounter'
 
 // The little pond at the side of the hero (the scene itself is in
 // pondScene.ts). This part wires it to the page: size, pointer, sounds, the
@@ -118,14 +119,7 @@ export default function Pond() {
       <button ref={duck} type="button" className="pond__duck" aria-label="Ducky the rubber duck. Press to feed it.">
         <span ref={words} className="duck-says" aria-hidden="true" />
       </button>
-      {treats !== null && (
-        <p className="pond__treats">
-          Treats fed to the duck:{' '}
-          <span key={treats} className="pond__count">
-            {treats.toLocaleString('en-US')}
-          </span>
-        </p>
-      )}
+      {treats !== null && <TreatCounter total={treats} />}
     </div>
   )
 }

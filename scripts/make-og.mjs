@@ -9,7 +9,8 @@ import { Resvg } from '@resvg/resvg-js'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { drawReeds, drift, HULL, level, pondShape, RAMP } from '../src/hero/pondShape.ts'
+import { drawBank, drawNearBank, drawPads, drawReeds } from '../src/hero/pondBank.ts'
+import { drift, HULL, level, MOON, moonlight, pondShape, RAMP } from '../src/hero/pondShape.ts'
 
 const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url))
 const W = 1200
@@ -44,9 +45,9 @@ const render = (svg, width) =>
 
 // ------------------------------------------------------------ the pond
 const P = 4 // px per cell
-const pond = pondShape(136)
-const pondX = W - 50 - pond.cols * P
-const pondY = 118
+const pond = pondShape(142)
+const pondX = W - 36 - pond.cols * P
+const pondY = 104
 const rect = (x, y, w, fill, alpha = 1) =>
   `<rect x="${x * P}" y="${y * P}" width="${w * P}" height="${P}" fill="${fill}"${alpha < 1 ? ` fill-opacity="${alpha.toFixed(3)}"` : ''}/>`
 
@@ -55,12 +56,26 @@ for (let y = 0; y < pond.rows; y++)
   for (let x = 0; x < pond.cols; x++) {
     const i = y * pond.cols + x
     if (!pond.wet[i]) continue
-    const l = level(pond.rest[i] * (1 + drift(x, y, 2) * 0.22) + pond.rim[i] * 4, x, y)
-    if (l) water.push(rect(x, y, 1, `rgb(${RAMP[l].join(',')})`))
+    const glow = moonlight(pond, x, y, 2, 0)
+    const color = glow === 2 ? MOON : RAMP[level(pond.rest[i] + drift(x, y, 2) + (glow === 1 ? 2.6 : 0), x, y)]
+    water.push(rect(x, y, 1, `rgb(${color.join(',')})`))
   }
 
-const reeds = []
-drawReeds(pond, () => 0, (x, y, w, color, alpha) => reeds.push(rect(x, y, w, color, alpha)))
+const painted = (draw) => {
+  const rects = []
+  draw((x, y, w, color, alpha) => rects.push(rect(x, y, w, color, alpha)))
+  return rects.join('')
+}
+const calm = () => 0
+const behind = painted((strip) => {
+  drawBank(pond, strip)
+  drawReeds(pond, calm, strip)
+  drawPads(pond, false, calm, strip)
+})
+const inFront = painted((strip) => {
+  drawPads(pond, true, calm, strip)
+  drawNearBank(pond, strip)
+})
 
 // the sprite's rects (all one pixel tall), by row
 const sprite = [...readFileSync(root('src/assets/duck.svg'), 'utf8').matchAll(
@@ -88,7 +103,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" v
   <text x="${margin}" y="70" font-family="Clash Display" font-weight="600" font-size="24" fill="${FG}">RRB</text>
 
   <g shape-rendering="crispEdges" transform="translate(${pondX} ${pondY})">
-    ${water.join('')}${reeds.join('')}${reflection.join('')}${duck.join('')}
+    ${water.join('')}${behind}${reflection.join('')}${duck.join('')}${inFront}
   </g>
 
   <g font-family="General Sans">

@@ -1,99 +1,94 @@
-// The pond's outline and its colors when the water's calm, shared by the
-// hero (pondScene.ts) and the link preview image (scripts/make-og.mjs).
+// The pond's outline and its water when it's calm, shared by the hero
+// (pondScene.ts) and the link preview image (scripts/make-og.mjs). What grows
+// around it is in pondBank.ts.
 // All in cells: one cell is one pixel of the 38×32 duck sprite.
 
 import { AQUA, ULTRAMARINE } from '../lib/palette.ts'
 
 export const HULL = 23 // sprite rows above the waterline
-const HEAD = 24 // cells kept free above the far shore, for the duck's head
-const MARGIN = 3
+const HEAD = 25 // cells kept free above the far shore, for the duck's head
+const SIDE = 8 // and for the bank, at the sides
+const NEAR = 7 // and in front
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
-// Dark to light. The darkest is clear, so the water thins out into the page.
+// Dark to light: the deep water, up to where it catches the sky
 export const RAMP: [number, number, number][] = [
-  [0, 0, 0],
-  [0x10, 0x1a, 0x3c],
-  [0x1c, 0x2d, 0x80],
+  [0x10, 0x19, 0x42],
+  [0x16, 0x23, 0x5e],
+  [0x1d, 0x2f, 0x86],
+  [0x25, 0x3c, 0xab],
   ULTRAMARINE,
+  [0x43, 0x6d, 0xda],
   [0x5c, 0x98, 0xe2],
+  [0x74, 0xc1, 0xe9],
   AQUA,
 ]
+export const MOON: [number, number, number] = [0xcf, 0xf3, 0xf0]
 
-/** Which of the ramp's colors a shade is. Between two of them, a
+/** Which of the ramp's colors a shade is. Right between two of them, a
  *  checkerboard softens the step. */
 export const level = (shade: number, x: number, y: number) =>
-  clamp(Math.floor(shade + ((x + y) & 1 ? 0.62 : 0.38)), 0, RAMP.length - 1)
+  clamp(Math.floor(shade + ((x + y) & 1 ? 0.6 : 0.4)), 0, RAMP.length - 1)
 
 export type PondShape = ReturnType<typeof pondShape>
 
 export function pondShape(cols: number) {
-  const rx = cols / 2 - MARGIN
-  const ry = Math.round(rx * 0.27)
+  const rx = cols / 2 - SIDE
+  const ry = Math.round(rx * 0.3)
   const cx = cols / 2
   const cy = HEAD + ry
-  const rows = HEAD + ry * 2 + MARGIN
+  const rows = HEAD + ry * 2 + NEAR
 
-  /** A soft oval, a bit uneven so it reads as a pond and not a plate */
-  const inside = (x: number, y: number) => {
-    const dx = (x - cx) / rx
-    const dy = (y - cy) / ry
+  /** How far out a point is: 1 on the shore. `by` widens it, in cells. */
+  const out = (x: number, y: number, by = 0) => {
+    const dx = (x - cx) / (rx + by)
+    const dy = (y - cy) / (ry + by * 0.6)
     const a = Math.atan2(dy, dx)
-    const r = 0.965 + 0.022 * Math.sin(2 * a + 0.6) + 0.013 * Math.sin(5 * a + 2)
-    return dx * dx + dy * dy < r * r
+    // a few slow bends, so it's a pond and not a plate
+    const r = 0.95 + 0.03 * Math.cos(2 * a - 0.35) + 0.035 * Math.sin(3 * a + 0.5) + 0.016 * Math.sin(7 * a + 1.2)
+    return Math.hypot(dx, dy) / r
   }
+  const inside = (x: number, y: number) => out(x, y) < 1
 
   const wet = new Uint8Array(cols * rows) // 1 inside the pond
   const rest = new Float32Array(cols * rows) // each cell's shade when it's calm
-  const rim = new Float32Array(cols * rows) // 0–1, how brightly the shore catches the sky
   for (let y = 0; y < rows; y++)
     for (let x = 0; x < cols; x++) {
       if (!inside(x, y)) continue
       const i = y * cols + x
       wet[i] = 1
-      const v = (y - (cy - ry)) / (ry * 2) // 0 far shore, 1 near
-      const u = Math.abs(x - cx) / rx
-      // deepest toward you, but always bluer than the page
-      rest[i] = (1.9 * (1 - v) ** 1.5 + 2) * (1 - 0.14 * u ** 3)
-      // both shores catch the light, so the whole pond has an edge: the far
-      // one brightly, the near one just enough to see
-      if (!inside(x, y - 1) && v < 0.5) rim[i] = clamp(1.5 - u * 1.1, 0.35, 1)
-      else if (!inside(x, y + 1) && v >= 0.5) rim[i] = 0.42 - u * 0.12
+      const v = clamp((y - (cy - ry)) / (ry * 2), 0, 1) // 0 far shore, 1 near
+      // it catches the sky at the far side and gets deeper toward you
+      rest[i] = 3.5 * (1 - v) ** 1.5 + 2.5
+      // the bank's shadow under the far shore, a thin light line at the near
+      if (!inside(x, y - 1)) rest[i] = 1
+      else if (!inside(x, y - 2)) rest[i] = 2.4
+      else if (!inside(x, y + 1)) rest[i] += 1.6
     }
-  return { cols, rows, cx, cy, rx, ry, inside, wet, rest, rim }
+
+  const moon = { x: Math.round(cx - rx * 0.46), y: Math.round(cy - ry * 0.3), r: Math.round(ry * 0.26) }
+  return { cols, rows, cx, cy, rx, ry, out, inside, wet, rest, moon }
 }
 
-/** The slow patches of light and dark that drift over the water */
+/** The slow, wide patches of light and dark that drift over the water */
 export const drift = (x: number, y: number, t: number) =>
-  Math.sin(x * 0.09 + t * 0.5) * Math.sin(y * 0.9 - t * 0.7 + x * 0.02)
+  0.5 * Math.sin(x * 0.055 + t * 0.35) * Math.sin(y * 0.5 - t * 0.45 + x * 0.03)
 
-// Reeds by the right-hand shore: where along the pond (−1 to 1), how tall,
-// which way they lean, and whether it's a cattail
-export const REEDS: [number, number, number, boolean][] = [
-  [0.69, 14, -4, false],
-  [0.73, 27, -1, true],
-  [0.77, 20, 3, false],
-  [0.8, 34, 2, true],
-  [0.845, 17, 6, false],
-]
-export const REED = '#3450c4'
-export const CATTAIL = '#7ea6f2'
-
-/** Paints the reeds with whatever draws a 1-cell-high strip */
-export function drawReeds(
-  { cx, cy, rx, ry }: PondShape,
-  sway: (reed: number) => number,
-  strip: (x: number, y: number, w: number, color: string, alpha: number) => void,
-) {
-  REEDS.forEach(([u, tall, lean, cattail], n) => {
-    const x = cx + rx * u
-    const foot = Math.round(cy - ry * (0.36 - n * 0.05))
-    for (let k = 0; k < tall; k++) {
-      const bend = (lean + sway(n)) * (k / tall) ** 2
-      const head = cattail && k > tall - 10 && k < tall - 3
-      strip(Math.round(x + bend), foot - k, head ? 2 : 1, head ? CATTAIL : REED, 1)
-    }
-    // and a smudge of each in the water
-    for (let k = 1; k < 6; k += 2) strip(Math.round(x - lean * 0.05 * k), foot + k, 1, REED, 0.45)
-  })
+/** The moon in the water: 2 on it, 1 on the glitter it trails toward you.
+ *  `tilt` is how the water's sloping there, which bends it out of shape. */
+export function moonlight({ moon }: PondShape, x: number, y: number, t: number, tilt: number) {
+  const dy = y - moon.y
+  const dx = x - moon.x + tilt * 16 + Math.sin(y * 1.25 + t * 1.1) * Math.max(0.15, 0.4 + dy * 0.13)
+  const { r } = moon
+  const from = (dx / 1.2) ** 2 + dy * dy
+  if (from < r * r) {
+    // ripples cut a line through the bottom of it
+    if (dy > r * 0.5 && Math.sin(y * 2.2 + t * 0.6) > 0.72) return 0
+    return from < (r - 1.1) ** 2 ? 2 : 1
+  }
+  if (dy <= r || dy > r * 4.4) return 0
+  // broken into dashes, fewer and shorter the nearer they are
+  const reach = r * 1.15 * (1 - (dy - r) / (r * 4.4))
+  return Math.abs(dx) < reach * (0.55 + 0.45 * Math.sin(y * 2.4 + t * 0.9)) && y % 2 === 0 ? 1 : 0
 }
