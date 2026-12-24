@@ -220,6 +220,12 @@ export class PondScene {
     this.draw()
   }
 
+  /** Where things are in the pond's box, in CSS px, for the sky over it */
+  view() {
+    const { P, pond } = this
+    return pond && { cell: P, moonX: (pond.moon.x + 0.5) * P, horizon: (pond.cy - pond.ry - 7) * P }
+  }
+
   start() {
     if (this.still || this.running) return
     this.running = true

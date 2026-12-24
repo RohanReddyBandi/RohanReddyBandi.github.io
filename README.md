@@ -42,6 +42,7 @@ Still to fill in: see [CHECKLIST.md](CHECKLIST.md).
 | `src/content/site.ts` | All copy and links. Anything in `[BRACKETS]` is a placeholder. |
 | `src/sections/` | One file per page section |
 | `src/hero/Pond.tsx`, `pondScene.ts`, `pondShape.ts`, `pondBank.ts` | The little duck pond beside the name: the scene, the water, and the bank with what grows on it. Hover the duck, then press it or the water to feed it. The treat count under it is everyone's and updates live, kept by a free counter service, [Abacus](https://github.com/JasonLovesDoggo/abacus) (`src/lib/treats.ts`). It hides if that can't be reached, and `npm run dev` uses a separate test count |
+| `src/hero/skyScene.ts`, `skyShape.ts` | The sky over the pond: a star for every treat the duck's been fed, as many as fit, and the moon. New treats float up and become stars, and the pointer pushes stars aside |
 | `src/lib/burp.ts`, `src/assets/burp.mp3` | The duck's burp. To change it, swap the file |
 | `src/components/WalkingDuck.tsx` | Easter egg: on about one visit in four, a duck crosses the bottom of the page, as the Duck Days Santa in December. Click it for breadcrumbs. Add `?duck` to the URL to see it right away |
 | `404.html`, `src/not-found.tsx` | The "Page not found." page GitHub Pages serves for missing URLs |

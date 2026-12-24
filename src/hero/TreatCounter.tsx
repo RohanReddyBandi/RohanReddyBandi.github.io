@@ -51,7 +51,7 @@ export default function TreatCounter({ total }: { total: number }) {
       </button>
       <div className={open ? 'treats__note is-open' : 'treats__note'}>
         <p id={note} role="tooltip">
-          Based on everyone who’s ever fed the duck a treat.
+          <span>Based on everyone who’s ever fed the duck a treat.</span> <span>Each star is one of those treats.</span>
         </p>
       </div>
     </div>

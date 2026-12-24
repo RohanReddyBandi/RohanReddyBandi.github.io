@@ -10,13 +10,13 @@ import Pond from './Pond'
 export default function Hero() {
   const section = useRef<HTMLElement>(null)
 
-  // Entrance: the lines rise into place, then the pond and scroll cue fade in
+  // Entrance: the lines rise into place, then the pond, sky and scroll cue fade in
   useLayoutEffect(() => {
     if (reducedMotion.matches) return
     let cancelled = false
     const ctx = gsap.context(() => {
       gsap.set('.reveal-line', { yPercent: 110 })
-      gsap.set('.pond, .scroll-cue', { autoAlpha: 0 })
+      gsap.set('.pond, .sky, .scroll-cue', { autoAlpha: 0 })
     }, section)
     pageReady.then(() => {
       if (cancelled) return
@@ -24,7 +24,7 @@ export default function Hero() {
         gsap
           .timeline({ defaults: { ease: 'expo.out' } })
           .to('.reveal-line', { yPercent: 0, duration: 1.1, stagger: 0.08 }, 0.1)
-          .to('.pond', { autoAlpha: 1, duration: 1.2, ease: 'power2.out' }, 0.5)
+          .to('.pond, .sky', { autoAlpha: 1, duration: 1.2, ease: 'power2.out' }, 0.5)
           .to('.scroll-cue', { autoAlpha: 1, duration: 0.8, ease: 'power2.out' }, 0.9)
       })
     })
