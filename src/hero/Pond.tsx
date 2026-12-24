@@ -1,21 +1,24 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import duckUrl from '../assets/duck.svg'
 import { burp } from '../lib/burp'
 import { quack, wakeAudio } from '../lib/duckSounds'
 import { reducedMotion } from '../lib/motion'
 import { pageReady } from '../lib/sequence'
+import { addTreat, treatsFed } from '../lib/treats'
 import { PondScene } from './pondScene'
 
 // The little pond at the side of the hero (the scene itself is in
 // pondScene.ts). This part wires it to the page: size, pointer, sounds, the
 // duck's words, and a button over it so it can be tabbed to and
-// pressed. Pressing the duck, or the water, drops it some bread.
+// pressed. Pressing the duck, or the water, drops it some bread. Under it is
+// a count of the treats you've fed it.
 
 export default function Pond() {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const duck = useRef<HTMLButtonElement>(null)
   const words = useRef<HTMLSpanElement>(null)
+  const [treats, setTreats] = useState(treatsFed)
 
   useEffect(() => {
     const el = root.current!
@@ -28,6 +31,7 @@ export default function Pond() {
         says.classList.toggle('is-shown', text !== '')
       },
       burp,
+      ate: () => setTreats(addTreat()),
     })
 
     const img = new Image()
@@ -102,6 +106,12 @@ export default function Pond() {
       <button ref={duck} type="button" className="pond__duck" aria-label="Ducky the rubber duck. Press to feed it.">
         <span ref={words} className="duck-says" aria-hidden="true" />
       </button>
+      <p className="pond__treats" role="status" aria-atomic="true">
+        Treats you’ve fed the duck:{' '}
+        <span key={treats} className="pond__count">
+          {treats.toLocaleString('en-US')}
+        </span>
+      </p>
     </div>
   )
 }

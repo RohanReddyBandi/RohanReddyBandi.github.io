@@ -72,6 +72,8 @@ type Voice = {
   say: (text: string) => void
   /** Returns how long it'll go on, in seconds */
   burp: (meal: number) => number
+  /** It swallowed a bit of bread */
+  ate: () => void
 }
 
 type Sprites = { look: Map<string, HTMLCanvasElement>; blink: HTMLCanvasElement }
@@ -312,6 +314,7 @@ export class PondScene {
 
   private burp() {
     if (this.still) {
+      this.voice.ate()
       this.voice.burp(1)
       this.say(BURP)
       setTimeout(() => this.say(this.waiting ? FEED_ME : ''), 1500)
@@ -346,6 +349,7 @@ export class PondScene {
       this.crumbs = this.crumbs.filter((c) => c !== this.bite)
       this.bite = null
       this.eaten++
+      this.voice.ate()
       this.poke(this.duck.x + this.duck.facing * BEAK, this.duck.y, 0.8)
     }
     const more = this.crumbs.length > 0 && this.eaten < MEAL

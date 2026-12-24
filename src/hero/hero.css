@@ -152,6 +152,35 @@
   cursor: pointer;
 }
 
+/* How many treats you've fed it, centered under the water */
+.pond__treats {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  width: 100%;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The number is a new element each time, so this plays on every treat */
+.pond__count {
+  display: inline-block;
+  color: var(--accent);
+  animation: treat-in 0.45s var(--ease-out);
+}
+
+@keyframes treat-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5em;
+  }
+}
+
 /* over its head, whichever way it's facing */
 .pond__duck .duck-says {
   left: 40%;
@@ -208,7 +237,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue__bead {
+  .scroll-cue__bead,
+  .pond__count {
     animation: none;
   }
 }
